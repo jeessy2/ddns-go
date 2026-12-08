@@ -1,7 +1,6 @@
 package dns
 
 import (
-	"bytes"
 	"github.com/jeessy2/ddns-go/v6/config"
 	"github.com/jeessy2/ddns-go/v6/util"
 	"net/http"
@@ -170,15 +169,14 @@ func (dynadot *Dynadot) createOrModify(record *DynadotRecord, recordType string,
 func (dynadot *Dynadot) request(params url.Values, result interface{}) (err error) {
 
 	req, err := http.NewRequest(
-		"GET",
+		"POST",
 		dynadotEndpoint,
-		bytes.NewBuffer(nil),
+		strings.NewReader(params.Encode()),
 	)
-	req.URL.RawQuery = params.Encode()
-
 	if err != nil {
 		return
 	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	client := dynadot.httpClient
 	resp, err := client.Do(req)
