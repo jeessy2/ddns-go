@@ -1,0 +1,29 @@
+name: plumber
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plumber:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # lets Plumber read the workflow states and one run log to check the token scope
+      security-events: write # uploads the findings to code scanning
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Plumber
+        uses: getplumber/plumber@v0.7.37
+        with:
+          min-points: 85
+          # skipped on pull requests from forks
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
