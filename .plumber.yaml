@@ -1,0 +1,9 @@
+# Plumber runs its built-in checks and applies only the change below.
+extends: plumber:default
+version: "2.0"
+
+github:
+  controls:
+    # Enable when tags are protected
+    tagMustBeProtected:
+      enabled: false
