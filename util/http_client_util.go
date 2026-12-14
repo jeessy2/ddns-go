@@ -147,7 +147,12 @@ func (d *familyDialer) dialContext(ctx context.Context, network, address string)
 		return nil, err
 	}
 
-	var errs []error
+	type candidate struct {
+		dialer  *net.Dialer
+		network string
+		address string
+	}
+	var candidates []candidate
 	for _, ip := range ips {
 		boundDialer, ipNetwork := d.v6, "tcp6"
 		if ip.IP.To4() != nil {
@@ -156,7 +161,27 @@ func (d *familyDialer) dialContext(ctx context.Context, network, address string)
 		if boundDialer == nil || ((network == "tcp4" || network == "tcp6") && network != ipNetwork) {
 			continue
 		}
-		conn, err := boundDialer.DialContext(ctx, ipNetwork, net.JoinHostPort(ip.String(), port))
+		candidates = append(candidates, candidate{boundDialer, ipNetwork, net.JoinHostPort(ip.String(), port)})
+	}
+	if len(candidates) == 0 {
+		return nil, fmt.Errorf("dial %s %s: 目标地址与绑定网卡的IP协议族不匹配", network, address)
+	}
+
+	// net.Dialer shares its Timeout between the addresses of a host name. Dialing
+	// literal addresses one by one would give each the full Timeout, so keep one
+	// overall deadline and split what is left between the remaining addresses.
+	var deadline time.Time
+	if timeout := candidates[0].dialer.Timeout; timeout > 0 {
+		deadline = time.Now().Add(timeout)
+	}
+	var errs []error
+	for i, c := range candidates {
+		attemptCtx, cancel := ctx, context.CancelFunc(func() {})
+		if !deadline.IsZero() {
+			attemptCtx, cancel = context.WithTimeout(ctx, time.Until(deadline)/time.Duration(len(candidates)-i))
+		}
+		conn, err := c.dialer.DialContext(attemptCtx, c.network, c.address)
+		cancel()
 		if err == nil {
 			return conn, nil
 		}
@@ -164,9 +189,6 @@ func (d *familyDialer) dialContext(ctx context.Context, network, address string)
 		if ctx.Err() != nil {
 			break
 		}
-	}
-	if len(errs) == 0 {
-		return nil, fmt.Errorf("dial %s %s: 目标地址与绑定网卡的IP协议族不匹配", network, address)
 	}
 	return nil, errors.Join(errs...)
 }
