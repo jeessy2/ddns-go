@@ -142,7 +142,25 @@ func (d *familyDialer) dialContext(ctx context.Context, network, address string)
 	if resolver == nil {
 		resolver = net.DefaultResolver
 	}
-	ips, err := resolver.LookupIPAddr(ctx, host)
+
+	// net.Dialer shares its Timeout between the name lookup and the addresses of
+	// a host name. Dialing literal addresses one by one would give each the full
+	// Timeout, so keep one overall deadline, started before the lookup, and split
+	// what is left between the remaining addresses.
+	var deadline time.Time
+	for _, bound := range []*net.Dialer{d.v4, d.v6} {
+		if bound != nil && bound.Timeout > 0 {
+			deadline = time.Now().Add(bound.Timeout)
+			break
+		}
+	}
+	lookupCtx := ctx
+	if !deadline.IsZero() {
+		var cancelLookup context.CancelFunc
+		lookupCtx, cancelLookup = context.WithDeadline(ctx, deadline)
+		defer cancelLookup()
+	}
+	ips, err := resolver.LookupIPAddr(lookupCtx, host)
 	if err != nil {
 		return nil, err
 	}
@@ -167,13 +185,6 @@ func (d *familyDialer) dialContext(ctx context.Context, network, address string)
 		return nil, fmt.Errorf("dial %s %s: 目标地址与绑定网卡的IP协议族不匹配", network, address)
 	}
 
-	// net.Dialer shares its Timeout between the addresses of a host name. Dialing
-	// literal addresses one by one would give each the full Timeout, so keep one
-	// overall deadline and split what is left between the remaining addresses.
-	var deadline time.Time
-	if timeout := candidates[0].dialer.Timeout; timeout > 0 {
-		deadline = time.Now().Add(timeout)
-	}
 	var errs []error
 	for i, c := range candidates {
 		attemptCtx, cancel := ctx, context.CancelFunc(func() {})
