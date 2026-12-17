@@ -35,6 +35,7 @@
             data-i18n-attr="title:languageSelectTooltip" aria-label="Language">
             <option value="zh">中文</option>
             <option value="en">English</option>
+            <option value="ja">日本語</option>
           </select>
           <a href="./logout" class="action-button action-button-text logout-button" data-i18n="Logout">
             Logout
@@ -653,9 +654,9 @@
   }
 
   const $langSelect = document.getElementById("langSelect");
-  $langSelect.value = globalConf.Lang === "zh" || globalConf.Lang === "zh-cn" ? "zh" : "en";
+  $langSelect.value = globalConf.Lang === "zh" || globalConf.Lang === "zh-cn" ? "zh" : (globalConf.Lang === "ja" ? "ja" : "en");
   $langSelect.addEventListener('change', async () => {
-    const previousLang = globalConf.Lang === "zh" || globalConf.Lang === "zh-cn" ? "zh" : "en";
+    const previousLang = globalConf.Lang === "zh" || globalConf.Lang === "zh-cn" ? "zh" : (globalConf.Lang === "ja" ? "ja" : "en");
     const nextLang = $langSelect.value;
     $langSelect.disabled = true;
     try {
