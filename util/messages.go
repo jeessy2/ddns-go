@@ -133,11 +133,6 @@ func LogStr(key string, args ...interface{}) string {
 }
 
 func InitLogLang(lang string) string {
-	if strings.HasPrefix(lang, "ja") {
-		// Japanese is available for the web UI. Log messages have no
-		// Japanese catalog yet, so the log language stays English.
-		return "ja"
-	}
 	newLang := language.English
 	if strings.HasPrefix(lang, "zh") {
 		newLang = language.Chinese
@@ -145,6 +140,11 @@ func InitLogLang(lang string) string {
 	if newLang != logLang {
 		logLang = newLang
 		logPrinter = message.NewPrinter(logLang)
+	}
+	if strings.HasPrefix(lang, "ja") {
+		// Japanese is available for the web UI. Log messages have no
+		// Japanese catalog yet, so the log language stays English.
+		return "ja"
 	}
 	return logLang.String()
 }
