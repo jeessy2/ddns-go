@@ -22,6 +22,11 @@ func IsPrivateNetwork(remoteAddr string) bool {
 		}
 	}
 
+	// removing optional IPv6 zone, e.g. fe80::1%eth0
+	if index := strings.IndexByte(remoteAddr, '%'); index != -1 {
+		remoteAddr = remoteAddr[:index]
+	}
+
 	if ip := net.ParseIP(remoteAddr); ip != nil {
 		return ip.IsLoopback() || // 127/8, ::1
 			ip.IsPrivate() || // 10/8, 172.16/12, 192.168/16, fc00::/7
