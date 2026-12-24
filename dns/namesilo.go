@@ -2,6 +2,7 @@ package dns
 
 import (
 	"encoding/xml"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -157,6 +158,10 @@ func (ns *NameSilo) listRecords(domain *config.Domain) (*NameSiloDNSListRecordRe
 	var resp NameSiloDNSListRecordResp
 	if err = xml.Unmarshal([]byte(result), &resp); err != nil {
 		return nil, err
+	}
+	// 查询失败时没有记录列表，不能当作记录不存在，否则会重复新增
+	if resp.Reply.Code != 300 {
+		return nil, fmt.Errorf("%d %s", resp.Reply.Code, resp.Reply.Detail)
 	}
 
 	return &resp, nil
