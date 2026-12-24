@@ -33,6 +33,21 @@ func TestIsPrivateNetwork(t *testing.T) {
 	}
 }
 
+// TestIsPrivateNetworkZone 测试带 zone 的 IPv6 地址, 如 http.Request.RemoteAddr 中的 [fe80::1%eth0]:9876
+func TestIsPrivateNetworkZone(t *testing.T) {
+	data := map[string]bool{
+		"[fe80::1%eth0]:9876": true,
+		"[fe80::1%eth0]":      true,
+		"[2409::1%eth0]:9876": false,
+	}
+
+	for key, value := range data {
+		if IsPrivateNetwork(key) != value {
+			t.Errorf("%s 校验失败\n", key)
+		}
+	}
+}
+
 // test get request IP string from request
 func TestGetRequestIPStr(t *testing.T) {
 	req := http.Request{RemoteAddr: "192.168.1.1", Header: http.Header{}}
