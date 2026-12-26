@@ -79,12 +79,13 @@ func (v *Vercel) addUpdateDomainRecords(recordType string) {
 		records, err = v.listExistingRecords(domain)
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
+			domain.UpdateStatus = config.UpdatedFailed
 			continue
 		}
 
 		var targetRecord *Record
 		for _, record := range records {
-			if record.Name == domain.SubDomain {
+			if record.Name == domain.SubDomain && record.Type == recordType {
 				targetRecord = &record
 				break
 			}
