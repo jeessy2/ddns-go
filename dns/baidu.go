@@ -118,7 +118,7 @@ func (baidu *BaiduCloud) addUpdateDomainRecords(recordType string) {
 
 		find := false
 		for _, record := range records.Result {
-			if record.Domain == domain.GetSubDomain() {
+			if record.Domain == domain.GetSubDomain() && record.Rdtype == recordType {
 				//存在就去更新
 				baidu.modify(record, domain, recordType, ipAddr)
 				find = true
