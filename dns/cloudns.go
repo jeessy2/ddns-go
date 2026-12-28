@@ -78,7 +78,7 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名 %s 信息发生异常! %v", domain, err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		var recordSelected *ClouDNSRecord

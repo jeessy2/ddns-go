@@ -87,14 +87,14 @@ func (dnsla *Dnsla) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 		var jsonResult DnslaRecordListResp
 		errU := json.Unmarshal(resultByte, &jsonResult)
 		if errU != nil {
 			util.Log(errU.Error())
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 		if jsonResult.Data.Total > 0 { // 默认第一个
 			recordSelected := jsonResult.Data.Results[0]

@@ -84,7 +84,7 @@ func (n *NameCom) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 		resp4TypeRecords := make([]NameComRecordResp, 0, resp.TotalCount)
 		if resp.TotalCount > 0 {
@@ -99,14 +99,13 @@ func (n *NameCom) addUpdateDomainRecords(recordType string) {
 				err := n.update(r, domain, ipAddr, recordType)
 				if err != nil {
 					domain.UpdateStatus = config.UpdatedFailed
-					return
+					break
 				}
 			}
 		} else {
 			_, err := n.create(domain, recordType, ipAddr)
 			if err != nil {
 				domain.UpdateStatus = config.UpdatedFailed
-				return
 			}
 		}
 	}
