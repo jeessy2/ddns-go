@@ -156,13 +156,13 @@ func (dynv6 *Dynv6) findZone(domain *config.Domain) (isFind bool, zone Dynv6Zone
 
 	// 遍历token权限下所有zone，确定当前域名属于哪个zone，并判断当前域名是主域名还是子域名
 	for _, z := range zones {
-		if strings.HasSuffix(domain.String(), z.Name) {
+		if domain.String() == z.Name {
+			return true, z, true, nil
+		}
+		// 需匹配完整的域名层级，避免 myhome.dynv6.net 匹配到 home.dynv6.net，多个匹配时使用最长的
+		if strings.HasSuffix(domain.String(), "."+z.Name) && len(z.Name) > len(zone.Name) {
 			isFind = true
 			zone = z
-			if domain.String() == z.Name {
-				isMain = true
-			}
-			break
 		}
 	}
 
