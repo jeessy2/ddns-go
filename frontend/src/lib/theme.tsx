@@ -1,0 +1,110 @@
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+export type ThemeMode = "light" | "dark" | "auto";
+export type ResolvedTheme = "light" | "dark";
+
+function getSystemTheme(): ResolvedTheme {
+  if (typeof window === "undefined") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+function getInitialMode(): ThemeMode {
+  try {
+    const saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return "auto";
+}
+
+function applyDomTheme(resolved: ResolvedTheme) {
+  const root = document.documentElement;
+  if (resolved === "dark") {
+    root.classList.add("dark");
+    root.setAttribute("data-theme", "dark");
+  } else {
+    root.classList.remove("dark");
+    root.removeAttribute("data-theme");
+  }
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) {
+    meta.setAttribute("content", resolved);
+  }
+}
+
+interface ThemeContextValue {
+  mode: ThemeMode;
+  resolvedTheme: ResolvedTheme;
+  toggleTheme: () => void;
+  resetToAuto: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [mode, setMode] = useState<ThemeMode>(getInitialMode);
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
+
+  const resolvedTheme: ResolvedTheme = mode === "auto" ? systemTheme : mode;
+
+  useEffect(() => {
+    applyDomTheme(resolvedTheme);
+  }, [resolvedTheme]);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
+    const listener = (e: MediaQueryListEvent) => {
+      setSystemTheme(e.matches ? "dark" : "light");
+    };
+    mql.addEventListener("change", listener);
+    return () => mql.removeEventListener("change", listener);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    const next: ResolvedTheme = resolvedTheme === "dark" ? "light" : "dark";
+    setMode(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // ignore
+    }
+  }, [resolvedTheme]);
+
+  const resetToAuto = useCallback(() => {
+    setMode("auto");
+    try {
+      localStorage.removeItem("theme");
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({ mode, resolvedTheme, toggleTheme, resetToAuto }),
+    [mode, resolvedTheme, toggleTheme, resetToAuto]
+  );
+
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
+}
+
+export function useTheme() {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    throw new Error("useTheme must be used within ThemeProvider");
+  }
+  return ctx;
+}

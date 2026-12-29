@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/util"
 	"golang.org/x/net/idna"
 	"golang.org/x/net/publicsuffix"
 )

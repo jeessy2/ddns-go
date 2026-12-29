@@ -15,12 +15,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/dns"
-	"github.com/jeessy2/ddns-go/v6/util"
-	"github.com/jeessy2/ddns-go/v6/util/osutil"
-	"github.com/jeessy2/ddns-go/v6/util/update"
-	"github.com/jeessy2/ddns-go/v6/web"
+	"github.com/jeessy2/ddns-go/v7/config"
+	"github.com/jeessy2/ddns-go/v7/dns"
+	"github.com/jeessy2/ddns-go/v7/util"
+	"github.com/jeessy2/ddns-go/v7/util/osutil"
+	"github.com/jeessy2/ddns-go/v7/util/update"
+	"github.com/jeessy2/ddns-go/v7/web"
 	"github.com/kardianos/service"
 )
 
@@ -69,6 +69,8 @@ var faviconEmbeddedFile embed.FS
 
 // version
 var version = "DEV"
+
+var webListener net.Listener
 
 func main() {
 	flag.Parse()
@@ -190,6 +192,8 @@ func faviconFsFunc(writer http.ResponseWriter, request *http.Request) {
 }
 
 func runWebServer() error {
+	web.SetRestartFunc(restartAfterUpdate)
+
 	// 启动静态文件服务
 	http.HandleFunc("/static/", web.AuthAssert(staticFsFunc))
 	http.HandleFunc("/favicon.ico", web.AuthAssert(faviconFsFunc))
@@ -202,6 +206,8 @@ func runWebServer() error {
 	http.HandleFunc("/logs", web.Auth(web.Logs))
 	http.HandleFunc("/clearLog", web.Auth(web.ClearLog))
 	http.HandleFunc("/webhookTest", web.Auth(web.WebhookTest))
+	http.HandleFunc("/checkUpdate", web.Auth(web.CheckUpdate))
+	http.HandleFunc("/update", web.Auth(web.Update))
 	http.HandleFunc("/logout", web.Auth(web.Logout))
 
 	util.Log("监听 %s", *listen)
@@ -210,8 +216,50 @@ func runWebServer() error {
 	if err != nil {
 		return errors.New(util.LogStr("监听端口发生异常, 请检查端口是否被占用! %s", err))
 	}
+	webListener = l
 
-	return http.Serve(l, nil)
+	err = http.Serve(l, nil)
+	if errors.Is(err, net.ErrClosed) {
+		return nil
+	}
+	return err
+}
+
+func restartAfterUpdate() {
+	exe, err := os.Executable()
+	if err != nil {
+		log.Printf("Cannot find executable path for restart: %v", err)
+		return
+	}
+
+	// 若以系统服务形式安装运行，拉起独立子进程执行新二进制的 `-s restart`
+	if !util.IsRunInDocker() && os.Getenv("DDNS_GO_DAEMON") != "1" {
+		s := getService()
+		if status, serr := s.Status(); serr == nil && status != service.StatusUnknown {
+			if nullFile, nerr := os.OpenFile(os.DevNull, os.O_RDWR, 0); nerr == nil {
+				defer nullFile.Close()
+				if proc, perr := osutil.StartDetachedProcess(exe, []string{exe, "-s", "restart"}, nullFile); perr == nil {
+					_ = proc.Release()
+					return
+				}
+			}
+		}
+	}
+
+	// 前台或 -d 守护运行：先释放监听端口，再原地替换/重启新进程
+	if webListener != nil {
+		_ = webListener.Close()
+	}
+	if err := osutil.ReplaceProcess(exe, os.Args); err != nil {
+		log.Printf("ReplaceProcess failed: %v", err)
+		if nullFile, nerr := os.OpenFile(os.DevNull, os.O_RDWR, 0); nerr == nil {
+			defer nullFile.Close()
+			if proc, perr := osutil.StartDetachedProcess(exe, os.Args, nullFile); perr == nil {
+				_ = proc.Release()
+				os.Exit(0)
+			}
+		}
+	}
 }
 
 // 以守护/分离进程方式运行（Unix 使用 setsid，Windows 使用 DETACHED_PROCESS）

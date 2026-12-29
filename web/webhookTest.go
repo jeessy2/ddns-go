@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/config"
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 func WebhookTest(writer http.ResponseWriter, request *http.Request) {
+	writer.Header().Set("Content-Type", "application/json; charset=utf-8")
+
 	var data struct {
 		URL         string `json:"URL"`
 		RequestBody string `json:"RequestBody"`
@@ -16,7 +18,9 @@ func WebhookTest(writer http.ResponseWriter, request *http.Request) {
 	}
 	err := json.NewDecoder(request.Body).Decode(&data)
 	if err != nil {
+		msg := util.LogStr("数据解析失败, 请刷新页面重试")
 		util.Log("数据解析失败, 请刷新页面重试")
+		_ = json.NewEncoder(writer).Encode(map[string]string{"result": "error", "msg": msg})
 		return
 	}
 
@@ -25,7 +29,9 @@ func WebhookTest(writer http.ResponseWriter, request *http.Request) {
 	headers := data.Headers
 
 	if url == "" {
+		msg := util.LogStr("请输入Webhook的URL")
 		util.Log("请输入Webhook的URL")
+		_ = json.NewEncoder(writer).Encode(map[string]string{"result": "error", "msg": msg})
 		return
 	}
 
@@ -51,4 +57,5 @@ func WebhookTest(writer http.ResponseWriter, request *http.Request) {
 	}
 
 	config.ExecWebhook(fakeDomains, fakeConfig)
+	_ = json.NewEncoder(writer).Encode(map[string]string{"result": "ok"})
 }

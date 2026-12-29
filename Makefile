@@ -1,4 +1,4 @@
-.PHONY: build clean test test-race
+.PHONY: build frontend clean test test-race
 
 # 如果找不到 tag 则使用 HEAD commit
 VERSION=$(shell git describe --tags `git rev-list --tags --max-count=1` 2>/dev/null || git rev-parse --short HEAD)
@@ -14,7 +14,15 @@ GO=$(GO_ENV) $(shell which go)
 GOROOT=$(shell `which go` env GOROOT)
 GOPATH=$(shell `which go` env GOPATH)
 
-build: $(DIR_SRC)/main.go
+frontend:
+	@if [ "$(SKIP_FRONTEND)" != "1" ]; then \
+		if [ ! -d frontend/node_modules ]; then \
+			if [ -f frontend/package-lock.json ]; then npm --prefix frontend ci; else npm --prefix frontend install; fi; \
+		fi; \
+		npm --prefix frontend run build; \
+	fi
+
+build: frontend $(DIR_SRC)/main.go
 	@$(GO) build $(GO_FLAGS) -o $(BIN) $(DIR_SRC)
 
 build_docker_image:

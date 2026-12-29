@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/dns"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/config"
+	"github.com/jeessy2/ddns-go/v7/dns"
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 // Save 保存
@@ -18,9 +18,33 @@ func Save(writer http.ResponseWriter, request *http.Request) {
 		conf, _ := config.GetConfigCached()
 		dnsConfJsonStr = getDnsConfStr(conf.DnsConf)
 	}
+	writer.Header().Set("Content-Type", "application/json; charset=utf-8")
 	byt, _ := json.Marshal(map[string]string{"result": result, "dnsConf": dnsConfJsonStr})
 
 	writer.Write(byt)
+}
+
+func isEmptyDnsConf4JS(v dnsConf4JS) bool {
+	return v.Name == "" &&
+		v.DnsName == "" &&
+		v.DnsID == "" &&
+		v.DnsSecret == "" &&
+		v.DnsExtParam == "" &&
+		v.TTL == "" &&
+		!v.Ipv4Enable &&
+		v.Ipv4GetType == "" &&
+		v.Ipv4Url == "" &&
+		v.Ipv4NetInterface == "" &&
+		v.Ipv4Cmd == "" &&
+		v.Ipv4Domains == "" &&
+		!v.Ipv6Enable &&
+		v.Ipv6GetType == "" &&
+		v.Ipv6Url == "" &&
+		v.Ipv6NetInterface == "" &&
+		v.Ipv6Cmd == "" &&
+		v.Ipv6Reg == "" &&
+		v.Ipv6Domains == "" &&
+		v.HttpInterface == ""
 }
 
 func checkAndSave(request *http.Request) string {
@@ -74,9 +98,8 @@ func checkAndSave(request *http.Request) string {
 
 	dnsConfFromJS := data.DnsConf
 	var dnsConfArray []config.DnsConfig
-	empty := dnsConf4JS{}
 	for k, v := range dnsConfFromJS {
-		if v == empty {
+		if isEmptyDnsConf4JS(v) {
 			continue
 		}
 		dnsConf := config.DnsConfig{Name: v.Name, TTL: v.TTL}
@@ -87,7 +110,7 @@ func checkAndSave(request *http.Request) string {
 		dnsConf.DNS.ExtParam = strings.TrimSpace(v.DnsExtParam)
 
 		if v.Ipv4Domains == "" && v.Ipv6Domains == "" {
-			util.Log("第 %s 个配置未填写域名", util.Ordinal(k+1, conf.Lang))
+			util.Log("第 %s 个配置未填写域名", util.Ordinal(len(dnsConfArray)+1, conf.Lang))
 		}
 
 		dnsConf.Ipv4.Enable = v.Ipv4Enable
@@ -106,8 +129,13 @@ func checkAndSave(request *http.Request) string {
 		dnsConf.Ipv6.Domains = util.SplitLines(v.Ipv6Domains)
 		dnsConf.HttpInterface = strings.TrimSpace(v.HttpInterface)
 
-		if k < len(conf.DnsConf) {
-			c := &conf.DnsConf[k]
+		// 优先按 OrigIndex 还原未修改的脱敏 ID/Secret（OrigIndex < 0 表示新增配置；nil 表示兼容未携带 OrigIndex 的旧调用方按 k 回退）
+		origIdx := k
+		if v.OrigIndex != nil {
+			origIdx = *v.OrigIndex
+		}
+		if origIdx >= 0 && origIdx < len(conf.DnsConf) {
+			c := &conf.DnsConf[origIdx]
 			idHide, secretHide := getHideIDSecret(c)
 			if dnsConf.DNS.ID == idHide {
 				dnsConf.DNS.ID = c.DNS.ID

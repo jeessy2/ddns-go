@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/jeessy2/ddns-go/v6/util/semver"
+	"github.com/jeessy2/ddns-go/v7/util/semver"
 )
 
 // detectLatest 尝试从源提供者获取版本信息。
@@ -23,7 +23,7 @@ func detectLatest(repo string) (latest *Latest, found bool, err error) {
 		return nil, false, nil
 	}
 
-	return newLatest(asset, ver), true, nil
+	return newLatest(asset, ver, rel), true, nil
 }
 
 // findAsset 返回最新的 asset

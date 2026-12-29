@@ -3,8 +3,8 @@ package dns
 import (
 	"time"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/config"
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 // DNS interface

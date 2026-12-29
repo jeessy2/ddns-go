@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/config"
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 // newTestDomains returns the IPv4 domains for a test, in the order in which they are updated.

@@ -1,4 +1,4 @@
-module github.com/jeessy2/ddns-go/v6
+module github.com/jeessy2/ddns-go/v7
 
 go 1.26.0
 

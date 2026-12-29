@@ -16,3 +16,8 @@ func StartDetachedProcess(exe string, args []string, nullFile *os.File) (*os.Pro
 	}
 	return os.StartProcess(exe, args, attr)
 }
+
+// ReplaceProcess replaces the current running process image with exe on Unix-like systems.
+func ReplaceProcess(exe string, args []string) error {
+	return syscall.Exec(exe, args, os.Environ())
+}

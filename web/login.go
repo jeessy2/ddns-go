@@ -7,10 +7,11 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
+	"os"
 	"time"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/config"
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 //go:embed login.html
@@ -49,13 +50,27 @@ func Login(writer http.ResponseWriter, request *http.Request) {
 	}
 
 	conf, _ := config.GetConfigCached()
-
-	err = tmpl.Execute(writer, struct {
-		EmptyUser bool   // 未填写用户名和密码
-		Lang      string // 当前后端语言
+	version := os.Getenv(VersionEnv)
+	bootData := struct {
+		Page      string `json:"page"`
+		EmptyUser bool   `json:"emptyUser"`
+		Lang      string `json:"lang"`
+		Version   string `json:"version"`
 	}{
+		Page:      "login",
 		EmptyUser: conf.Username == "" && conf.Password == "",
 		Lang:      conf.Lang,
+		Version:   version,
+	}
+	bootBytes, _ := json.Marshal(bootData)
+
+	writer.Header().Set("Content-Type", "text/html; charset=utf-8")
+	err = tmpl.Execute(writer, struct {
+		BootJSON template.JS
+		Version  string
+	}{
+		BootJSON: template.JS(bootBytes),
+		Version:  version,
 	})
 	if err != nil {
 		fmt.Println("Error happened..")

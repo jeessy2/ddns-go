@@ -23,3 +23,20 @@ func StartDetachedProcess(exe string, args []string, nullFile *os.File) (*os.Pro
 
 	return os.StartProcess(exe, args, attr)
 }
+
+// ReplaceProcess starts a new detached process and exits the current one on Windows.
+func ReplaceProcess(exe string, args []string) error {
+	nullFile, err := os.OpenFile(os.DevNull, os.O_RDWR, 0)
+	if err != nil {
+		return err
+	}
+	defer nullFile.Close()
+
+	proc, err := StartDetachedProcess(exe, args, nullFile)
+	if err != nil {
+		return err
+	}
+	_ = proc.Release()
+	os.Exit(0)
+	return nil
+}

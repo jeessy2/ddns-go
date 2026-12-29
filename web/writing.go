@@ -7,9 +7,10 @@ import (
 	"html/template"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 
-	"github.com/jeessy2/ddns-go/v6/config"
+	"github.com/jeessy2/ddns-go/v7/config"
 )
 
 //go:embed writing.html
@@ -17,28 +18,29 @@ var writingEmbedFile embed.FS
 
 const VersionEnv = "DDNS_GO_VERSION"
 
-// js中的dns配置
+// js中的dns配置（仅用于Web前后端JSON传输，不写入YAML配置文件）
 type dnsConf4JS struct {
-	Name             string
-	DnsName          string
-	DnsID            string
-	DnsSecret        string
-	DnsExtParam      string
-	TTL              string
-	Ipv4Enable       bool
-	Ipv4GetType      string
-	Ipv4Url          string
-	Ipv4NetInterface string
-	Ipv4Cmd          string
-	Ipv4Domains      string
-	Ipv6Enable       bool
-	Ipv6GetType      string
-	Ipv6Url          string
-	Ipv6NetInterface string
-	Ipv6Cmd          string
-	Ipv6Reg          string
-	Ipv6Domains      string
-	HttpInterface    string
+	OrigIndex        *int   `json:"OrigIndex,omitempty"`
+	Name             string `json:"Name"`
+	DnsName          string `json:"DnsName"`
+	DnsID            string `json:"DnsID"`
+	DnsSecret        string `json:"DnsSecret"`
+	DnsExtParam      string `json:"DnsExtParam"`
+	TTL              string `json:"TTL"`
+	Ipv4Enable       bool   `json:"Ipv4Enable"`
+	Ipv4GetType      string `json:"Ipv4GetType"`
+	Ipv4Url          string `json:"Ipv4Url"`
+	Ipv4NetInterface string `json:"Ipv4NetInterface"`
+	Ipv4Cmd          string `json:"Ipv4Cmd"`
+	Ipv4Domains      string `json:"Ipv4Domains"`
+	Ipv6Enable       bool   `json:"Ipv6Enable"`
+	Ipv6GetType      string `json:"Ipv6GetType"`
+	Ipv6Url          string `json:"Ipv6Url"`
+	Ipv6NetInterface string `json:"Ipv6NetInterface"`
+	Ipv6Cmd          string `json:"Ipv6Cmd"`
+	Ipv6Reg          string `json:"Ipv6Reg"`
+	Ipv6Domains      string `json:"Ipv6Domains"`
+	HttpInterface    string `json:"HttpInterface"`
 }
 
 // Writing 填写信息
@@ -57,8 +59,14 @@ func Writing(writer http.ResponseWriter, request *http.Request) {
 	}
 
 	ipv4, ipv6, _ := config.GetNetInterface()
+	if ipv4 == nil {
+		ipv4 = []config.NetInterface{}
+	}
+	if ipv6 == nil {
+		ipv6 = []config.NetInterface{}
+	}
 
-	// 获取所有网卡（去重合并IPv4和IPv6网卡名称）
+	// 获取所有网卡（去重合并IPv4和IPv6网卡名称并排序）
 	allIfaceNames := map[string]bool{}
 	for _, iface := range ipv4 {
 		allIfaceNames[iface.Name] = true
@@ -66,31 +74,51 @@ func Writing(writer http.ResponseWriter, request *http.Request) {
 	for _, iface := range ipv6 {
 		allIfaceNames[iface.Name] = true
 	}
-	allInterfaces := []config.NetInterface{}
+	allInterfaces := make([]config.NetInterface, 0, len(allIfaceNames))
 	for name := range allIfaceNames {
 		allInterfaces = append(allInterfaces, config.NetInterface{Name: name})
 	}
+	sort.Slice(allInterfaces, func(i, j int) bool {
+		return allInterfaces[i].Name < allInterfaces[j].Name
+	})
 
-	err = tmpl.Execute(writer, struct {
-		DnsConf           template.JS
-		NotAllowWanAccess bool
-		Username          string
-		Lang              string
-		config.Webhook
-		Version       string
-		Ipv4          []config.NetInterface
-		Ipv6          []config.NetInterface
-		AllInterfaces []config.NetInterface
+	version := os.Getenv(VersionEnv)
+	bootData := struct {
+		Page               string                `json:"page"`
+		Version            string                `json:"version"`
+		Lang               string                `json:"lang"`
+		NotAllowWanAccess  bool                  `json:"notAllowWanAccess"`
+		Username           string                `json:"username"`
+		WebhookURL         string                `json:"webhookURL"`
+		WebhookRequestBody string                `json:"webhookRequestBody"`
+		WebhookHeaders     string                `json:"webhookHeaders"`
+		DnsConf            []dnsConf4JS          `json:"dnsConf"`
+		Ipv4               []config.NetInterface `json:"ipv4"`
+		Ipv6               []config.NetInterface `json:"ipv6"`
+		AllInterfaces      []config.NetInterface `json:"allInterfaces"`
 	}{
-		DnsConf:           template.JS(getDnsConfStr(conf.DnsConf)),
-		NotAllowWanAccess: conf.NotAllowWanAccess,
-		Username:          conf.User.Username,
-		Lang:              conf.Lang,
-		Webhook:           conf.Webhook,
-		Version:           os.Getenv(VersionEnv),
-		Ipv4:              ipv4,
-		Ipv6:              ipv6,
-		AllInterfaces:     allInterfaces,
+		Page:               "writing",
+		Version:            version,
+		Lang:               conf.Lang,
+		NotAllowWanAccess:  conf.NotAllowWanAccess,
+		Username:           conf.User.Username,
+		WebhookURL:         conf.WebhookURL,
+		WebhookRequestBody: conf.WebhookRequestBody,
+		WebhookHeaders:     conf.WebhookHeaders,
+		DnsConf:            getDnsConfList(conf.DnsConf),
+		Ipv4:               ipv4,
+		Ipv6:               ipv6,
+		AllInterfaces:      allInterfaces,
+	}
+	bootBytes, _ := json.Marshal(bootData)
+
+	writer.Header().Set("Content-Type", "text/html; charset=utf-8")
+	err = tmpl.Execute(writer, struct {
+		BootJSON template.JS
+		Version  string
+	}{
+		BootJSON: template.JS(bootBytes),
+		Version:  version,
 	})
 	if err != nil {
 		fmt.Println("Error happened..")
@@ -98,12 +126,14 @@ func Writing(writer http.ResponseWriter, request *http.Request) {
 	}
 }
 
-func getDnsConfStr(dnsConf []config.DnsConfig) string {
-	dnsConfArray := []dnsConf4JS{}
-	for _, conf := range dnsConf {
+func getDnsConfList(dnsConf []config.DnsConfig) []dnsConf4JS {
+	dnsConfArray := make([]dnsConf4JS, 0, len(dnsConf))
+	for i, conf := range dnsConf {
+		idx := i
 		// 已存在配置文件，隐藏真实的ID、Secret
 		idHide, secretHide := getHideIDSecret(&conf)
 		dnsConfArray = append(dnsConfArray, dnsConf4JS{
+			OrigIndex:        &idx,
 			Name:             conf.Name,
 			DnsName:          conf.DNS.Name,
 			DnsID:            idHide,
@@ -126,7 +156,11 @@ func getDnsConfStr(dnsConf []config.DnsConfig) string {
 			HttpInterface:    conf.HttpInterface,
 		})
 	}
-	byt, _ := json.Marshal(dnsConfArray)
+	return dnsConfArray
+}
+
+func getDnsConfStr(dnsConf []config.DnsConfig) string {
+	byt, _ := json.Marshal(getDnsConfList(dnsConf))
 	return string(byt)
 }
 

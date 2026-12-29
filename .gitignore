@@ -14,6 +14,8 @@ tmp
 /.idea/
 vendor/
 /dist
+/frontend/node_modules/
+/frontend/.vite/
 
 # Architecture specific extensions/prefixes
 trace.out

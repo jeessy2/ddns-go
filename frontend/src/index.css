@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 97.5%;
+    --foreground: 224 71% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71% 4%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 220 14.3% 94.5%;
+    --secondary-foreground: 220.9 39.3% 11%;
+    --muted: 220 14.3% 94.5%;
+    --muted-foreground: 220 8.9% 43%;
+    --accent: 220 14.3% 93.5%;
+    --accent-foreground: 220.9 39.3% 11%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 13% 89%;
+    --input: 220 13% 88%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.65rem;
+  }
+
+  .dark {
+    --background: 224 28% 7.5%;
+    --foreground: 213 31% 92%;
+    --card: 224 24% 10.5%;
+    --card-foreground: 213 31% 92%;
+    --popover: 224 26% 11%;
+    --popover-foreground: 213 31% 92%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 223 21% 16%;
+    --secondary-foreground: 213 31% 92%;
+    --muted: 223 21% 15.5%;
+    --muted-foreground: 215 16% 62%;
+    --accent: 223 21% 17.5%;
+    --accent-foreground: 213 31% 92%;
+    --destructive: 0 72% 54%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 222 19% 19%;
+    --input: 222 19% 20%;
+    --ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Rich help text links & inline code styling */
+.help-rich a {
+  @apply font-medium text-primary underline-offset-4 hover:underline;
+}
+
+.help-rich code {
+  @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.78rem] text-foreground/90 border border-border/60;
+}
+
+/* Thin subtle custom scrollbar for logs & horizontal pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

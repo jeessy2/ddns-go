@@ -6,11 +6,13 @@ package update
 import (
 	"fmt"
 
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 type Release struct {
 	tagName string
+	htmlURL string
+	body    string
 	assets  []Asset
 }
 
@@ -22,6 +24,8 @@ type Asset struct {
 // ReleaseResp 表示仓库中的 GitHub release 和 asset。
 type ReleaseResp struct {
 	TagName string `json:"tag_name,omitempty"`
+	HTMLURL string `json:"html_url,omitempty"`
+	Body    string `json:"body,omitempty"`
 	Assets  []struct {
 		Name               string `json:"name,omitempty"`
 		BrowserDownloadURL string `json:"browser_download_url,omitempty"`
@@ -53,6 +57,8 @@ func getLatest(repo string) (*Release, error) {
 func newRelease(from *ReleaseResp) *Release {
 	release := &Release{
 		tagName: from.TagName,
+		htmlURL: from.HTMLURL,
+		body:    from.Body,
 		assets:  make([]Asset, len(from.Assets)),
 	}
 	for i, fromAsset := range from.Assets {
