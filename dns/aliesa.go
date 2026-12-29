@@ -98,12 +98,12 @@ func (ali *Aliesa) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.SetUpdateStatus(config.UpdatedFailed)
-			return
+			continue
 		}
 		if siteSelected.SiteId == 0 {
 			util.Log("在DNS服务商中未找到根域名: %s", domain.Primary.DomainName)
 			domain.SetUpdateStatus(config.UpdatedFailed)
-			return
+			continue
 		}
 
 		// 处理源地址池
@@ -111,12 +111,12 @@ func (ali *Aliesa) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.SetUpdateStatus(config.UpdatedFailed)
-			return
+			continue
 		}
 		// TODO：不允许相同ip
 		if len(origins) != 0 {
 			ali.updateOriginPool(siteSelected, domain, poolId, origins)
-			return
+			continue
 		}
 
 		// 获取记录
@@ -124,7 +124,7 @@ func (ali *Aliesa) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.SetUpdateStatus(config.UpdatedFailed)
-			return
+			continue
 		}
 		if recordSelected.RecordId != 0 {
 			// 存在，更新

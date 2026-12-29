@@ -120,14 +120,14 @@ func (eo *EdgeOne) addUpdateDomainRecords(recordType string, ipAddr string, doma
 		if err != nil || zoneResult.Response.TotalCount <= 0 || zoneResult.Response.Zones[0].ZoneName != domain.DomainName {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 		zoneId := zoneResult.Response.Zones[0].ZoneId
 		recordResult, err := eo.getRecordList(domain, recordType, zoneId)
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		params := domain.GetCustomParams()

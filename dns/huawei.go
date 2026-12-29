@@ -105,7 +105,7 @@ func (hw *Huaweicloud) addUpdateDomainRecords(recordType string) {
 			if err != nil {
 				util.Log("查询域名信息发生异常！ %s", err)
 				domain.UpdateStatus = config.UpdatedFailed
-				return
+				continue
 			}
 
 			// 更新
@@ -131,7 +131,7 @@ func (hw *Huaweicloud) addUpdateDomainRecords(recordType string) {
 			if err != nil {
 				util.Log("查询域名信息发生异常! %s", err)
 				domain.UpdateStatus = config.UpdatedFailed
-				return
+				continue
 			}
 
 			find := false

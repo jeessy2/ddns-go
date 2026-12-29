@@ -90,7 +90,7 @@ func (pb *Porkbun) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 		if record.Status == "SUCCESS" {
 			if len(record.Records) > 0 {

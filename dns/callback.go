@@ -90,13 +90,13 @@ func (cb *Callback) addUpdateDomainRecords(recordType string) {
 		u, err := url.Parse(requestURL)
 		if err != nil {
 			util.Log("Callback的URL不正确")
-			return
+			continue
 		}
 		req, err := http.NewRequest(method, u.String(), strings.NewReader(postPara))
 		if err != nil {
 			util.Log("异常信息: %v", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 		req.Header.Add("content-type", contentType)
 

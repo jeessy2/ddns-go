@@ -98,13 +98,13 @@ func (cf *Cloudflare) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		if len(result.Result) == 0 {
 			util.Log("在DNS服务商中未找到根域名: %s", domain.DomainName)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		params := url.Values{}
@@ -133,13 +133,13 @@ func (cf *Cloudflare) addUpdateDomainRecords(recordType string) {
 		if err != nil {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		if !records.Success {
 			util.Log("查询域名信息发生异常! %s", strings.Join(records.Messages, ", "))
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		if len(records.Result) > 0 {
