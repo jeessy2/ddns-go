@@ -1,57 +1,109 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
 
-@layer base {
-  :root {
-    --background: 220 20% 97.5%;
-    --foreground: 224 71% 4%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 220 14.3% 94.5%;
-    --secondary-foreground: 220.9 39.3% 11%;
-    --muted: 220 14.3% 94.5%;
-    --muted-foreground: 220 8.9% 43%;
-    --accent: 220 14.3% 93.5%;
-    --accent-foreground: 220.9 39.3% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 220 13% 89%;
-    --input: 220 13% 88%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.65rem;
-  }
+@custom-variant dark (&:is(.dark *));
 
-  .dark {
-    --background: 224 28% 7.5%;
-    --foreground: 213 31% 92%;
-    --card: 224 24% 10.5%;
-    --card-foreground: 213 31% 92%;
-    --popover: 224 26% 11%;
-    --popover-foreground: 213 31% 92%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 223 21% 16%;
-    --secondary-foreground: 213 31% 92%;
-    --muted: 223 21% 15.5%;
-    --muted-foreground: 215 16% 62%;
-    --accent: 223 21% 17.5%;
-    --accent-foreground: 213 31% 92%;
-    --destructive: 0 72% 54%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 19% 19%;
-    --input: 222 19% 20%;
-    --ring: 217.2 91.2% 59.8%;
+@theme inline {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --animate-pulse-subtle: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes pulse-subtle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
   }
 }
 
+:root {
+  --background: 220 20% 97.5%;
+  --foreground: 224 71% 4%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 71% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 71% 4%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 220 14.3% 94.5%;
+  --secondary-foreground: 220.9 39.3% 11%;
+  --muted: 220 14.3% 94.5%;
+  --muted-foreground: 220 8.9% 43%;
+  --accent: 220 14.3% 93.5%;
+  --accent-foreground: 220.9 39.3% 11%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 220 13% 89%;
+  --input: 220 13% 88%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.65rem;
+}
+
+.dark {
+  --background: 224 28% 7.5%;
+  --foreground: 213 31% 92%;
+  --card: 224 24% 10.5%;
+  --card-foreground: 213 31% 92%;
+  --popover: 224 26% 11%;
+  --popover-foreground: 213 31% 92%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 223 21% 16%;
+  --secondary-foreground: 213 31% 92%;
+  --muted: 223 21% 15.5%;
+  --muted-foreground: 215 16% 62%;
+  --accent: 223 21% 17.5%;
+  --accent-foreground: 213 31% 92%;
+  --destructive: 0 72% 54%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 222 19% 19%;
+  --input: 222 19% 20%;
+  --ring: 217.2 91.2% 59.8%;
+}
+
 @layer base {
-  * {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
     @apply border-border;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 
   html {

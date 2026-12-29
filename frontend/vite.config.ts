@@ -1,13 +1,14 @@
 import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   base: "./",
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   server: {
@@ -25,15 +26,16 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: path.resolve(__dirname, "../static"),
+    outDir: path.resolve(import.meta.dirname, "../static"),
     emptyOutDir: false,
     cssCodeSplit: false,
     sourcemap: false,
-    rollupOptions: {
-      input: path.resolve(__dirname, "src/main.tsx"),
+    chunkSizeWarningLimit: 800,
+    rolldownOptions: {
+      input: path.resolve(import.meta.dirname, "src/main.tsx"),
       output: {
         format: "es",
-        inlineDynamicImports: true,
+        codeSplitting: false,
         entryFileNames: "app.js",
         assetFileNames: (assetInfo) => {
           if (assetInfo.names?.some((n) => n.endsWith(".css")) || assetInfo.name?.endsWith(".css")) {
