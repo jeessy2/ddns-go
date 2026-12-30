@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowUpCircle,
@@ -49,6 +49,9 @@ export function UpgradeDialog({
   const [restarting, setRestarting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [info, setInfo] = useState<UpdateCheckInfo | null>(cachedInfo);
+  const onInfoLoadedRef = useRef(onInfoLoaded);
+  onInfoLoadedRef.current = onInfoLoaded;
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     if (cachedInfo) {
@@ -66,19 +69,28 @@ export function UpgradeDialog({
         return;
       }
       setInfo(resp.Data);
-      onInfoLoaded(resp.Data);
+      onInfoLoadedRef.current(resp.Data);
     } catch (err) {
       setErrorMsg(String(err));
     } finally {
       setChecking(false);
     }
-  }, [onInfoLoaded]);
+  }, []);
 
   useEffect(() => {
-    if (open && !upgrading && !restarting) {
+    const justOpened = open && !wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (
+      justOpened &&
+      !cachedInfo &&
+      !info &&
+      !checking &&
+      !upgrading &&
+      !restarting
+    ) {
       runCheck();
     }
-  }, [open, restarting, runCheck, upgrading]);
+  }, [cachedInfo, checking, info, open, restarting, runCheck, upgrading]);
 
   const waitForServerRestart = useCallback(async () => {
     for (let attempt = 0; attempt < 25; attempt++) {

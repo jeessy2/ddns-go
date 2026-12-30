@@ -65,6 +65,41 @@ import type {
 import { cn } from "@/lib/utils";
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const UPDATE_CACHE_KEY = "ddns_go_update_info";
+const UPDATE_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+function readCachedUpdateInfo(currentVersion: string): UpdateCheckInfo | null {
+  try {
+    const raw = localStorage.getItem(UPDATE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      data?: UpdateCheckInfo;
+      checkedAt?: number;
+    };
+    if (
+      !parsed?.data ||
+      typeof parsed.checkedAt !== "number" ||
+      Date.now() - parsed.checkedAt > UPDATE_CACHE_TTL_MS ||
+      parsed.data.currentVersion !== currentVersion
+    ) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUpdateInfo(info: UpdateCheckInfo) {
+  try {
+    localStorage.setItem(
+      UPDATE_CACHE_KEY,
+      JSON.stringify({ data: info, checkedAt: Date.now() })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function DashboardPage({ boot }: { boot: WritingBootData }) {
   const { lang, t } = useI18n();
@@ -163,18 +198,20 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
 
   // Online Upgrade Dialog & silent background new-version discovery
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [updateInfo, setUpdateInfo] = useState<UpdateCheckInfo | null>(null);
+  const currentVersion = boot.version || "DEV";
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckInfo | null>(() =>
+    readCachedUpdateInfo(currentVersion)
+  );
+
+  const handleUpdateInfoLoaded = useCallback((next: UpdateCheckInfo) => {
+    setUpdateInfo(next);
+    writeCachedUpdateInfo(next);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    const cached = sessionStorage.getItem("ddns_go_update_info");
-    if (cached) {
-      try {
-        setUpdateInfo(JSON.parse(cached) as UpdateCheckInfo);
-        return;
-      } catch {
-        // ignore invalid cache
-      }
+    if (readCachedUpdateInfo(currentVersion)) {
+      return;
     }
     (async () => {
       try {
@@ -183,10 +220,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
         );
         if (!cancelled && resp.Code === 200 && resp.Data) {
           setUpdateInfo(resp.Data);
-          sessionStorage.setItem(
-            "ddns_go_update_info",
-            JSON.stringify(resp.Data)
-          );
+          writeCachedUpdateInfo(resp.Data);
         }
       } catch {
         // silent when offline or GitHub API unreachable
@@ -195,7 +229,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [currentVersion]);
 
   // Logs Drawer & 5s background polling state
   const [logsOpen, setLogsOpen] = useState(false);
@@ -1011,16 +1045,9 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
       <UpgradeDialog
         open={upgradeOpen}
         onOpenChange={setUpgradeOpen}
-        currentVersion={boot.version || "DEV"}
+        currentVersion={currentVersion}
         cachedInfo={updateInfo}
-        onInfoLoaded={(next) => {
-          setUpdateInfo(next);
-          try {
-            sessionStorage.setItem("ddns_go_update_info", JSON.stringify(next));
-          } catch {
-            // ignore
-          }
-        }}
+        onInfoLoaded={handleUpdateInfoLoaded}
       />
 
       {/* Responsive Logs Drawer */}
