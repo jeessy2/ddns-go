@@ -139,6 +139,7 @@
   ```
   https://sctapi.ftqq.com/[SendKey].send?title=你的公网IP变了&desp=主人IPv4变了#{ipv4Addr},域名更新结果:#{ipv4Result}
   ```
+  </details>
 - <details><summary>Bark</summary>
 
   ```
