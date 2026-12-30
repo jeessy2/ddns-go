@@ -171,9 +171,6 @@ func buildFallbackAssets(repo, tagName string) []Asset {
 	}
 
 	arches := append(generateAdditionalArch(), runtime.GOARCH)
-	if runtime.GOARCH == "386" {
-		arches = append([]string{"i386"}, arches...)
-	}
 
 	seen := make(map[string]struct{}, len(arches))
 	assets := make([]Asset, 0, len(arches))
