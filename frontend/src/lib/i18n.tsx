@@ -5,7 +5,6 @@ import type { LangDict } from "./providers";
 export type UILang = "zh" | "en" | "ja";
 
 export const I18N_MAP: Record<string, LangDict> = {
-  Website: { en: "Website", "zh-cn": "官网", ja: "公式サイト" },
   Docs: { en: "Docs", "zh-cn": "使用文档", ja: "ドキュメント" },
   SetupGuide: { en: "Setup guide", "zh-cn": "配置指南", ja: "設定ガイド" },
   Logs: { en: "Logs", "zh-cn": "日志", ja: "ログ" },

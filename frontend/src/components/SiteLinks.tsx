@@ -16,7 +16,6 @@ export function SiteLinks() {
           <Globe className="h-4 w-4" />
         </span>
         <span className="text-sm sm:text-base">DDNS-GO</span>
-        <span className="text-xs font-medium text-primary">{t("Website")}</span>
       </a>
       <a
         href={docs(lang)}
