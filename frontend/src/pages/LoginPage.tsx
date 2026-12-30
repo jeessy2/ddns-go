@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, Globe, Loader2, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { LangSelector } from "@/components/LangSelector";
+import { SiteLinks } from "@/components/SiteLinks";
 import { ThemeButton } from "@/components/ThemeButton";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -69,25 +70,17 @@ export function LoginPage({ boot }: { boot: LoginBootData }) {
       />
 
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <a
-            href="https://github.com/jeessy2/ddns-go"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground transition-opacity hover:opacity-85"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Globe className="h-4 w-4" />
-            </span>
-            <span className="text-base font-bold">DDNS-GO</span>
+        <div className="mx-auto grid min-h-14 max-w-5xl grid-cols-[1fr_auto] items-center gap-2 px-3.5 py-2 sm:px-6 lg:flex">
+          <SiteLinks />
+          <div className="flex min-w-0">
             {boot.version && (
               <Badge variant="secondary" className="font-mono text-[11px]">
                 {boot.version}
               </Badge>
             )}
-          </a>
+          </div>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 lg:order-2">
             <LangSelector syncBackend={false} />
             <ThemeButton />
           </div>

@@ -20,6 +20,7 @@ import { useI18n } from "@/lib/i18n";
 import { DNS_PROVIDERS, DNS_PROVIDER_LIST } from "@/lib/providers";
 import type { DnsConfItem, NetInterface } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { docs } from "@/lib/website";
 
 const EMPTY_VALUE = "__empty__";
 
@@ -44,12 +45,16 @@ export function DnsProviderCard({
   allInterfaces: NetInterface[];
   onChange: (patch: Partial<DnsConfItem>) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [query, setQuery] = useState("");
   const [maskSecret, setMaskSecret] = useState(false);
 
   const activeProvider =
     DNS_PROVIDERS[conf.DnsName] ?? DNS_PROVIDERS.alidns;
+
+  const guide = activeProvider.key === "callback"
+    ? "callback"
+    : `providers#${activeProvider.docsAnchor ?? activeProvider.key}`;
 
   const filteredProviders = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -124,7 +129,7 @@ export function DnsProviderCard({
             id="DnsSelector"
             role="radiogroup"
             aria-label={t("DNS Provider")}
-            className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7"
+            className="grid grid-cols-2 min-[375px]:grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7"
           >
             {filteredProviders.map((provider) => {
               const selected = conf.DnsName === provider.key;
@@ -137,13 +142,13 @@ export function DnsProviderCard({
                   title={t(provider.name)}
                   onClick={() => onChange({ DnsName: provider.key })}
                   className={cn(
-                    "group relative flex h-8 items-center justify-center rounded-md border px-2 text-center text-xs font-medium transition-all",
+                    "group relative flex min-h-8 items-center justify-center rounded-md border px-2 text-center text-xs font-medium transition-all",
                     selected
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : "border-border/80 bg-background/60 text-foreground/85 hover:border-primary/40 hover:bg-accent/60 hover:text-foreground"
                   )}
                 >
-                  <span className="truncate">{t(provider.name)}</span>
+                  <span className="min-w-0 text-balance">{t(provider.name)}</span>
                 </button>
               );
             })}
@@ -152,11 +157,20 @@ export function DnsProviderCard({
 
         <Alert variant="info" className="help-rich">
           <Info className="h-4 w-4" />
-          <div
-            id="dnsHelp"
-            className="leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: t(activeProvider.helpHtml) }}
-          />
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 leading-relaxed">
+            <div
+              id="dnsHelp"
+              className="min-w-0 wrap-anywhere"
+              dangerouslySetInnerHTML={{ __html: t(activeProvider.helpHtml) }}
+            />
+            <a
+              href={`${docs(lang)}/${guide}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t(activeProvider.name)} {t("SetupGuide")}
+            </a>
+          </div>
         </Alert>
 
         <div className="grid grid-cols-1 gap-4">

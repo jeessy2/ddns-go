@@ -1,10 +1,10 @@
 # DDNS-GO
 
-[![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://goreportcard.com/badge/github.com/jeessy2/ddns-go/v7)](https://goreportcard.com/report/github.com/jeessy2/ddns-go/v7) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
+[![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
 
 [中文](https://github.com/jeessy2/ddns-go/blob/master/README.md) | English
 
-Automatically obtain your public IPv4 or IPv6 address and resolve it to the corresponding domain name service.
+[DDNS-GO](https://9876000.xyz/en) automatically detects your public IPv4 or IPv6 address and updates your domain's DNS records.
 
 - [DDNS-GO](#ddns-go)
     - [Features](#features)
@@ -17,8 +17,9 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
 ## Features
 
 - Support Mac, Windows, Linux system, support ARM, x86, RISC-V architecture
-- Support domain service providers `Aliyun` `Aliyun ESA` `Tencent` `Dnspod` `Cloudflare` `Huawei` `Callback` `Baidu` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Dynadot` `DNSLA` `Nowcn` `Eranet` `Gcore` `EdgeOne` `IBM NS1 Connect` `Rainyun` `deSEC`
-- Support interface / netcard / command to get IP
+- Supported DNS providers ([setup guide](https://9876000.xyz/en/docs/providers)) `Aliyun` `Aliyun ESA` `Tencent Cloud` `DNSPod` `Cloudflare` `Huawei Cloud` `Baidu Cloud` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Vercel` `Dynadot` `TrafficRoute` `Dynv6` `Spaceship` `DNSLA` `Nowcn` `Eranet` `Tnethk` `Gcore` `EdgeOne` `IBM NS1 Connect` `name.com` `Rainyun` `HiPM DNSMgr` `ClouDNS` `deSEC`
+- Use `Callback` to update DNS records through a custom HTTP API
+- Get your IP address from a web API, network interface or [command](https://9876000.xyz/en/docs/ip#command)
 - Support running as a service
 - Default interval is 5 minutes
 - Support configuring multiple DNS service providers at the same time
@@ -28,10 +29,10 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
 - In the web page, you can quickly view the latest 50 logs
 - Support Webhook notification
 - Support TTL
-- Support for some domain service providers to pass [custom parameters](https://github.com/jeessy2/ddns-go/wiki/传递自定义参数) to achieve multi-IP and other functions
+- Some DNS providers accept [custom parameters](https://9876000.xyz/en/docs/configuration#parameters) to [select a routing line](https://9876000.xyz/en/docs/configuration#routing-lines) or update a specific record when a hostname has [multiple IP addresses](https://9876000.xyz/en/docs/configuration#multi-ip)
 
 > [!NOTE]
-> If you enable public network access, it is recommended to use Nginx and other reverse proxy software to enable HTTPS access to ensure security.
+> If you enable public network access, it is recommended to use Nginx and other reverse proxy software to enable HTTPS access to ensure security. [Troubleshoot web interface access](https://9876000.xyz/en/docs/faq#why-is-the-web-interface-unavailable)
 
 ## Use in system
 
@@ -147,7 +148,7 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
     ```
     </details>
 
-- [More webhook configuration reference](https://github.com/jeessy2/ddns-go/issues/327)
+- [More Webhook examples](https://9876000.xyz/en/docs/webhook)
 
 ## Callback
 
@@ -162,6 +163,7 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
   | #{recordType} | Record type `A` or `AAAA` |
   | #{ttl}        | TTL                       |
 - If RequestBody is empty, it is a `GET` request, otherwise it is a `POST` request
+- Callback examples for [Dynv6](https://9876000.xyz/en/docs/callback#dynv6) and [Dynu](https://9876000.xyz/en/docs/callback#dynu)
 
 ## Web interfaces
 

@@ -1,10 +1,10 @@
 # DDNS-GO
 
-[![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://goreportcard.com/badge/github.com/jeessy2/ddns-go/v7)](https://goreportcard.com/report/github.com/jeessy2/ddns-go/v7) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
+[![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
 
 中文 | [English](https://github.com/jeessy2/ddns-go/blob/master/README_EN.md)
 
-自动获得你的公网 IPv4 或 IPv6 地址，并解析到对应的域名服务。
+[DDNS-GO](https://9876000.xyz) 自动获取你的公网 IPv4 或 IPv6 地址，并更新对应域名的 DNS 记录。
 
 - [DDNS-GO](#ddns-go)
     - [特性](#特性)
@@ -19,8 +19,9 @@
 ## 特性
 
 - 支持Mac、Windows、Linux系统，支持ARM、x86、RISC-V架构
-- 支持的域名服务商 `阿里云` `阿里云 ESA` `腾讯云` `Dnspod` `Cloudflare` `华为云` `Callback` `百度云` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Dynadot` `DNSLA` `时代互联` `Eranet` `Tnethk` `Gcore` `EdgeOne` `IBM NS1 Connect` `雨云` `deSEC`
-- 支持接口/网卡/[命令](https://github.com/jeessy2/ddns-go/wiki/通过命令获取IP参考)获取IP
+- 支持的域名服务商（[配置指南](https://9876000.xyz/docs/providers)） `阿里云` `阿里云 ESA` `腾讯云` `DNSPod` `Cloudflare` `华为云` `百度云` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Vercel` `Dynadot` `火山引擎` `Dynv6` `Spaceship` `DNSLA` `时代互联` `Eranet` `Tnethk` `Gcore` `EdgeOne` `IBM NS1 Connect` `name.com` `雨云` `HiPM DNSMgr` `ClouDNS` `deSEC`
+- 支持通过 `Callback` 调用自定义 HTTP 接口
+- 支持通过接口、网卡或[命令](https://9876000.xyz/docs/ip#command)获取 IP
 - 支持以服务的方式运行
 - 默认间隔5分钟同步一次
 - 支持同时配置多个DNS服务商
@@ -30,10 +31,10 @@
 - 网页中方便快速查看最近50条日志
 - 支持Webhook通知
 - 支持TTL
-- 支持部分DNS服务商[传递自定义参数](https://github.com/jeessy2/ddns-go/wiki/传递自定义参数)，实现地域解析/多IP等功能
+- 部分 DNS 服务商支持[自定义参数](https://9876000.xyz/docs/configuration#parameters)，可[按地域解析](https://9876000.xyz/docs/configuration#routing-lines)或为[同一域名配置多个 IP](https://9876000.xyz/docs/configuration#multi-ip)
 
 > [!NOTE]
-> 建议在启用公网访问时，使用 Nginx 等反向代理软件启用 HTTPS 访问，以保证安全性。[FAQ](https://github.com/jeessy2/ddns-go/wiki/FAQ)
+> 建议在启用公网访问时，使用 Nginx 等反向代理软件启用 HTTPS 访问，以保证安全性。[打不开管理页面怎么办？](https://9876000.xyz/docs/faq#打不开管理页面)
 
 ## 系统中使用
 
@@ -114,7 +115,7 @@
   - 注册表中搜索`ddns-go`并下载
   - 映像 -> 选择`jeessy/ddns-go` -> 启动 -> 高级设置 -> 网络中勾选`使用与 Docker Host 相同的网络`，高级设置中勾选`启动自动重新启动`
   - 在浏览器中打开`http://群晖IP:9876`，修改你的配置，成功
-- Linux的x86或arm架构，推荐使用Docker的`--net=host`模式。参考 [Docker中使用](#Docker中使用)
+- Linux的x86或arm架构，推荐使用Docker的`--net=host`模式。参考 [Docker中使用](#docker中使用)
 - 虚拟机中使用有可能正常获取IPv6，但不能正常访问IPv6
 
 ## Webhook
@@ -271,7 +272,7 @@
     ```
   </details>
 
-- [查看更多Webhook配置参考](https://github.com/jeessy2/ddns-go/issues/327)
+- [更多 Webhook 配置示例](https://9876000.xyz/docs/webhook)
 
 ## Callback
 
@@ -286,7 +287,7 @@
   | #{recordType} | 记录类型 `A`或`AAAA` |
   | #{ttl}        | TTL                  |
 - 如 RequestBody 为空则为 GET 请求，否则为 POST 请求
-- [Callback配置参考](https://github.com/jeessy2/ddns-go/wiki/Callback配置参考)
+- [Dynv6](https://9876000.xyz/docs/callback#dynv6) 和 [Dynu](https://9876000.xyz/docs/callback#dynu) 的 Callback 配置示例
 
 ## 界面
 

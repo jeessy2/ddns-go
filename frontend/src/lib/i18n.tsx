@@ -1,9 +1,13 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { docs } from "./website";
 import type { LangDict } from "./providers";
 
 export type UILang = "zh" | "en" | "ja";
 
 export const I18N_MAP: Record<string, LangDict> = {
+  Website: { en: "Website", "zh-cn": "官网", ja: "公式サイト" },
+  Docs: { en: "Docs", "zh-cn": "使用文档", ja: "ドキュメント" },
+  SetupGuide: { en: "Setup guide", "zh-cn": "配置指南", ja: "設定ガイド" },
   Logs: { en: "Logs", "zh-cn": "日志", ja: "ログ" },
   Save: { en: "Save", "zh-cn": "保存", ja: "保存" },
   Saving: { en: "Saving...", "zh-cn": "保存中...", ja: "保存中..." },
@@ -55,9 +59,9 @@ export const I18N_MAP: Record<string, LangDict> = {
   Expand: { en: "Expand", "zh-cn": "展开", ja: "展開" },
   Collapse: { en: "Collapse", "zh-cn": "收起", ja: "折りたたむ" },
   domainsHelp: {
-    en: `Enter one domain per line. If the domain is unregistrable, manually separate it into a subdomain and a root domain using a colon, e.g. <code>www:domain.example.com</code>.<br />Support for <a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/传递自定义参数">custom parameters</a> (Simplified Chinese).`,
-    "zh-cn": `每行一个域名。如果域名不可注册，请使用冒号手动将其分为子域名和根域名，如 <code>www:domain.example.com</code>。<br />支持 <a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/传递自定义参数">传递自定义参数</a>。`,
-    ja: `1行に1つのドメインを入力してください。ドメインが登録できない場合は、コロンを使ってサブドメインとルートドメインに手動で分けてください。例: <code>www:domain.example.com</code><br /><a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/传递自定义参数">カスタムパラメータ</a>（簡体字中国語）に対応しています。`,
+    en: `Enter one domain per line. If the domain is unregistrable, manually separate it into a subdomain and a root domain using a colon, e.g. <code>www:domain.example.com</code>.<br />Support for <a target="_blank" rel="noreferrer" href="${docs("en")}/configuration#parameters">custom parameters</a>.`,
+    "zh-cn": `每行一个域名。如果域名不可注册，请使用冒号手动将其分为子域名和根域名，如 <code>www:domain.example.com</code>。<br />支持 <a target="_blank" rel="noreferrer" href="${docs("zh")}/configuration#parameters">传递自定义参数</a>。`,
+    ja: `1行に1つのドメインを入力してください。ドメインが登録できない場合は、コロンを使ってサブドメインとルートドメインに手動で分けてください。例: <code>www:domain.example.com</code><br /><a target="_blank" rel="noreferrer" href="${docs("ja")}/configuration#parameters">カスタムパラメータ</a>（英語）に対応しています。`,
   },
   "Regular exp.": { en: "Regular exp.", "zh-cn": "匹配正则表达式", ja: "正規表現" },
   regHelp: {
@@ -85,9 +89,9 @@ export const I18N_MAP: Record<string, LangDict> = {
   },
   Password: { en: "Password", "zh-cn": "密码", ja: "パスワード" },
   WebhookURLHelp: {
-    en: `<a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/blob/master/README_EN.md#webhook">Official Webhook Documentation</a><br />Supported variables: <code>#{ipv4Addr}</code> <code>#{ipv4Result}</code> <code>#{ipv4Domains}</code> <code>#{ipv6Addr}</code> <code>#{ipv6Result}</code> <code>#{ipv6Domains}</code> <code>#{timestamp}</code>`,
-    "zh-cn": `<a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go#webhook">点击参考官方 Webhook 说明</a><br />支持的变量：<code>#{ipv4Addr}</code> <code>#{ipv4Result}</code> <code>#{ipv4Domains}</code> <code>#{ipv6Addr}</code> <code>#{ipv6Result}</code> <code>#{ipv6Domains}</code> <code>#{timestamp}</code>`,
-    ja: `<a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/blob/master/README_EN.md#webhook">公式 Webhook ドキュメント</a><br />対応変数: <code>#{ipv4Addr}</code> <code>#{ipv4Result}</code> <code>#{ipv4Domains}</code> <code>#{ipv6Addr}</code> <code>#{ipv6Result}</code> <code>#{ipv6Domains}</code> <code>#{timestamp}</code>`,
+    en: `<a target="_blank" rel="noreferrer" href="${docs("en")}/webhook">Official Webhook Documentation</a><br />Supported variables: <code>#{ipv4Addr}</code> <code>#{ipv4Result}</code> <code>#{ipv4Domains}</code> <code>#{ipv6Addr}</code> <code>#{ipv6Result}</code> <code>#{ipv6Domains}</code> <code>#{timestamp}</code>`,
+    "zh-cn": `<a target="_blank" rel="noreferrer" href="${docs("zh")}/webhook">点击参考官方 Webhook 说明</a><br />支持的变量：<code>#{ipv4Addr}</code> <code>#{ipv4Result}</code> <code>#{ipv4Domains}</code> <code>#{ipv6Addr}</code> <code>#{ipv6Result}</code> <code>#{ipv6Domains}</code> <code>#{timestamp}</code>`,
+    ja: `<a target="_blank" rel="noreferrer" href="${docs("ja")}/webhook">公式 Webhook ドキュメント</a><br />対応変数: <code>#{ipv4Addr}</code> <code>#{ipv4Result}</code> <code>#{ipv4Domains}</code> <code>#{ipv6Addr}</code> <code>#{ipv6Result}</code> <code>#{ipv6Domains}</code> <code>#{timestamp}</code>`,
   },
   WebhookRequestBodyHelp: {
     en: "If RequestBody is empty, it sends a GET request; otherwise it sends a POST request. Supported variables are the same as above.",
@@ -124,14 +128,14 @@ export const I18N_MAP: Record<string, LangDict> = {
     ja: "マッチ用の正規表現を指定しない場合、デフォルトで最初の IPv6 アドレスが使用されます",
   },
   Ipv4CmdHelp: {
-    en: "Get IPv4 through command, only uses the first matching IPv4 address from stdout. E.g. <code>ip -4 addr show eth1</code>",
-    "zh-cn": `通过命令获取 IPv4, 仅使用标准输出(stdout)的第一个匹配的 IPv4 地址。如: <code>ip -4 addr show eth1</code> <a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/通过命令获取IP参考">点击参考更多</a>`,
-    ja: `コマンド経由で IPv4 を取得します。標準出力（stdout）の最初のマッチした IPv4 アドレスのみを使用します。例: <code>ip -4 addr show eth1</code> <a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/通过命令获取IP参考">詳しくはこちら</a>`,
+    en: `Use the first matching IPv4 address in the command output. Example <code>ip -4 -o addr show dev eth0 scope global</code> <a target="_blank" rel="noreferrer" href="${docs("en")}/ip#command">Learn more</a>`,
+    "zh-cn": `使用命令输出中第一个匹配的 IPv4 地址。例如 <code>ip -4 -o addr show dev eth0 scope global</code> <a target="_blank" rel="noreferrer" href="${docs("zh")}/ip#command">点击参考更多</a>`,
+    ja: `コマンドの出力で最初に一致する IPv4 アドレスを使用します。例 <code>ip -4 -o addr show dev eth0 scope global</code> <a target="_blank" rel="noreferrer" href="${docs("ja")}/ip#command">詳しくはこちら</a>`,
   },
   Ipv6CmdHelp: {
-    en: "Get IPv6 through command, only uses the first matching IPv6 address from stdout. E.g. <code>ip -6 addr show eth1</code>",
-    "zh-cn": `通过命令获取 IPv6, 仅使用标准输出(stdout)的第一个匹配的 IPv6 地址。如: <code>ip -6 addr show eth1</code> <a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/通过命令获取IP参考">点击参考更多</a>`,
-    ja: `コマンド経由で IPv6 を取得します。標準出力（stdout）の最初のマッチした IPv6 アドレスのみを使用します。例: <code>ip -6 addr show eth1</code> <a target="_blank" rel="noreferrer" href="https://github.com/jeessy2/ddns-go/wiki/通过命令获取IP参考">詳しくはこちら</a>`,
+    en: `Use the first matching IPv6 address in the command output. Example <code>ip -6 -o addr show dev eth0 scope global</code> <a target="_blank" rel="noreferrer" href="${docs("en")}/ip#command">Learn more</a>`,
+    "zh-cn": `使用命令输出中第一个匹配的 IPv6 地址。例如 <code>ip -6 -o addr show dev eth0 scope global</code> <a target="_blank" rel="noreferrer" href="${docs("zh")}/ip#command">点击参考更多</a>`,
+    ja: `コマンドの出力で最初に一致する IPv6 アドレスを使用します。例 <code>ip -6 -o addr show dev eth0 scope global</code> <a target="_blank" rel="noreferrer" href="${docs("ja")}/ip#command">詳しくはこちら</a>`,
   },
   NetInterfaceEmptyHelp: {
     en: "No available network card found",

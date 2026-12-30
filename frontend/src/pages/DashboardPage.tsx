@@ -3,7 +3,6 @@ import {
   ArrowUpCircle,
   Eye,
   EyeOff,
-  Globe,
   Loader2,
   LogOut,
   Pencil,
@@ -20,6 +19,7 @@ import { DnsProviderCard } from "@/components/DnsProviderCard";
 import { IpConfigCard } from "@/components/IpConfigCard";
 import { LangSelector } from "@/components/LangSelector";
 import { LogsSheet } from "@/components/LogsSheet";
+import { SiteLinks } from "@/components/SiteLinks";
 import { ThemeButton } from "@/components/ThemeButton";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
 import { Button } from "@/components/ui/button";
@@ -465,19 +465,9 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
 
       {/* Sticky Glassmorphic Header */}
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3.5 sm:px-6">
-          <div className="flex items-center gap-2 min-w-0">
-            <a
-              href="https://github.com/jeessy2/ddns-go"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 font-bold tracking-tight text-foreground transition-opacity hover:opacity-85"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-                <Globe className="h-4 w-4" />
-              </span>
-              <span className="text-sm sm:text-base">DDNS-GO</span>
-            </a>
+        <div className="mx-auto grid min-h-14 max-w-5xl grid-cols-[1fr_auto] items-center gap-2 px-3.5 py-2 sm:px-6 lg:flex">
+          <SiteLinks />
+          <div className="flex min-w-0">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -485,13 +475,13 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
                   id="upgradeBtn"
                   onClick={() => setUpgradeOpen(true)}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium transition-colors",
+                    "inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium transition-colors",
                     updateInfo?.hasUpdate
                       ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-400"
                       : "border-border/80 bg-secondary text-secondary-foreground hover:bg-accent"
                   )}
                 >
-                  <span>{boot.version || "DEV"}</span>
+                  <span className="truncate">{boot.version || "DEV"}</span>
                   <ArrowUpCircle
                     className={cn(
                       "h-3 w-3",
@@ -510,7 +500,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
             </Tooltip>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:order-2">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -601,7 +591,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
                   value={String(safeIndex)}
                   onValueChange={(val) => setActiveIndex(Number(val))}
                 >
-                  <SelectTrigger id="index-mobile" className="h-9 flex-1">
+                  <SelectTrigger id="index-mobile" className="h-9 min-w-0 flex-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -6,6 +6,7 @@ export type LangDict = {
 
 export interface DnsProviderMeta {
   key: string;
+  docsAnchor?: string;
   name: LangDict;
   idLabel: string;
   secretLabel: string;
@@ -18,6 +19,7 @@ export interface DnsProviderMeta {
 export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   alidns: {
     key: "alidns",
+    docsAnchor: "aliyun",
     name: { en: "Aliyun", "zh-cn": "阿里云", ja: "Aliyun (アリババクラウド)" },
     idLabel: "AccessKey ID",
     secretLabel: "AccessKey Secret",
@@ -29,6 +31,7 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   aliesa: {
     key: "aliesa",
+    docsAnchor: "aliyun-esa",
     name: { en: "Aliyun ESA", "zh-cn": "阿里云 ESA", ja: "Aliyun ESA" },
     idLabel: "AccessKey ID",
     secretLabel: "AccessKey Secret",
@@ -40,7 +43,8 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   tencentcloud: {
     key: "tencentcloud",
-    name: { en: "Tencent", "zh-cn": "腾讯云", ja: "Tencent Cloud" },
+    docsAnchor: "tencent-cloud",
+    name: { en: "Tencent Cloud", "zh-cn": "腾讯云", ja: "Tencent Cloud" },
     idLabel: "SecretId",
     secretLabel: "SecretKey",
     helpHtml: {
@@ -51,7 +55,7 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   dnspod: {
     key: "dnspod",
-    name: { en: "DnsPod" },
+    name: { en: "DNSPod" },
     idLabel: "ID",
     secretLabel: "Token",
     helpHtml: {
@@ -73,7 +77,8 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   huaweicloud: {
     key: "huaweicloud",
-    name: { en: "Huawei", "zh-cn": "华为云", ja: "Huawei Cloud" },
+    docsAnchor: "huawei-cloud",
+    name: { en: "Huawei Cloud", "zh-cn": "华为云", ja: "Huawei Cloud" },
     idLabel: "Access Key Id",
     secretLabel: "Secret Access Key",
     helpHtml: {
@@ -88,14 +93,15 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
     idLabel: "URL",
     secretLabel: "RequestBody",
     helpHtml: {
-      en: "<a target='_blank' rel='noreferrer' href='https://github.com/jeessy2/ddns-go/blob/master/README_EN.md#callback'>Callback</a> Support variables <code>#{ip}</code>, <code>#{domain}</code>, <code>#{recordType}</code>, <code>#{ttl}</code>",
-      "zh-cn": "<a target='_blank' rel='noreferrer' href='https://github.com/jeessy2/ddns-go#callback'>自定义回调</a> 支持的变量 <code>#{ip}</code>, <code>#{domain}</code>, <code>#{recordType}</code>, <code>#{ttl}</code>",
-      ja: "<a target='_blank' rel='noreferrer' href='https://github.com/jeessy2/ddns-go/blob/master/README_EN.md#callback'>カスタムコールバック</a> 対応変数 <code>#{ip}</code>, <code>#{domain}</code>, <code>#{recordType}</code>, <code>#{ttl}</code>",
+      en: "Supported variables <code>#{ip}</code>, <code>#{domain}</code>, <code>#{recordType}</code>, <code>#{ttl}</code>",
+      "zh-cn": "支持的变量 <code>#{ip}</code>, <code>#{domain}</code>, <code>#{recordType}</code>, <code>#{ttl}</code>",
+      ja: "対応変数 <code>#{ip}</code>, <code>#{domain}</code>, <code>#{recordType}</code>, <code>#{ttl}</code>",
     },
   },
   baiducloud: {
     key: "baiducloud",
-    name: { en: "Baidu", "zh-cn": "百度云", ja: "Baidu Cloud" },
+    docsAnchor: "baidu-cloud",
+    name: { en: "Baidu Cloud", "zh-cn": "百度云", ja: "Baidu Cloud" },
     idLabel: "AccessKey ID",
     secretLabel: "AccessKey Secret",
     helpHtml: {
@@ -202,7 +208,7 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   dnsla: {
     key: "dnsla",
-    name: { en: "Dnsla", "zh-cn": "Dnsla" },
+    name: { en: "DNSLA", "zh-cn": "DNSLA" },
     idLabel: "APIID",
     secretLabel: "API密钥",
     helpHtml: {
@@ -262,6 +268,7 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   nsone: {
     key: "nsone",
+    docsAnchor: "ibm-ns1-connect",
     name: { en: "IBM NS1 Connect", "zh-cn": "IBM NS1 Connect" },
     idLabel: "",
     secretLabel: "API Key",
@@ -272,6 +279,7 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   name_com: {
     key: "name_com",
+    docsAnchor: "name-com",
     name: { en: "name.com", "zh-cn": "name.com" },
     idLabel: "username",
     secretLabel: "token",
@@ -292,6 +300,7 @@ export const DNS_PROVIDERS: Record<string, DnsProviderMeta> = {
   },
   hipmdnsmgr: {
     key: "hipmdnsmgr",
+    docsAnchor: "hipm-dnsmgr",
     name: { en: "HiPM DNSMgr", "zh-cn": "HiPM DNSMgr" },
     idLabel: "Base URL",
     secretLabel: "API Token",
