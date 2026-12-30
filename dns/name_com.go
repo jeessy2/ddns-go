@@ -136,6 +136,7 @@ func (n *NameCom) create(domain *config.Domain, recordType string, ipAddr string
 		return
 	}
 	util.Log("新增域名解析 %s 成功! IP: %s", domain, ipAddr)
+	domain.UpdateStatus = config.UpdatedSuccess
 	return
 }
 
@@ -153,6 +154,7 @@ func (n *NameCom) update(record NameComRecordResp, domain *config.Domain, ipAddr
 		return
 	}
 	util.Log("更新域名解析 %s 成功! IP: %s", domain, ipAddr)
+	domain.UpdateStatus = config.UpdatedSuccess
 	return
 }
 
