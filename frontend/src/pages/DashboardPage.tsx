@@ -21,7 +21,7 @@ import { LangSelector } from "@/components/LangSelector";
 import { LogsSheet } from "@/components/LogsSheet";
 import { SiteLinks } from "@/components/SiteLinks";
 import { ThemeButton } from "@/components/ThemeButton";
-import { UpgradeDialog } from "@/components/UpgradeDialog";
+import { UpgradeDialog, fetchUpdateCheck } from "@/components/UpgradeDialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -215,9 +215,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
     }
     (async () => {
       try {
-        const resp = await apiGet<{ Code: number; Data?: UpdateCheckInfo }>(
-          "checkUpdate"
-        );
+        const resp = await fetchUpdateCheck();
         if (!cancelled && resp.Code === 200 && resp.Data) {
           setUpdateInfo(resp.Data);
           writeCachedUpdateInfo(resp.Data);
@@ -516,14 +514,9 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
                   )}
                 >
                   <span className="truncate">{boot.version || "DEV"}</span>
-                  <ArrowUpCircle
-                    className={cn(
-                      "h-3 w-3",
-                      updateInfo?.hasUpdate
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-muted-foreground"
-                    )}
-                  />
+                  {updateInfo?.hasUpdate && (
+                    <ArrowUpCircle className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  )}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">

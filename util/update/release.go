@@ -5,6 +5,7 @@ package update
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -58,8 +59,7 @@ func getLatest(repo string) (*Release, error) {
 		return webRel, nil
 	}
 
-	util.Log("异常信息: %s", apiErr)
-	return nil, apiErr
+	return nil, webErr
 }
 
 func getLatestFromAPI(repo string) (*Release, error) {
@@ -70,10 +70,15 @@ func getLatestFromAPI(repo string) (*Release, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= http.StatusMultipleChoices {
+		io.Copy(io.Discard, resp.Body)
+		return nil, fmt.Errorf("failed to fetch latest release from %s (status %d)", u, resp.StatusCode)
+	}
 
 	var result ReleaseResp
-	err = util.GetHTTPResponse(resp, err, &result)
-	if err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1024*1024)).Decode(&result); err != nil {
 		return nil, err
 	}
 

@@ -1,8 +1,10 @@
 package update
 
 import (
+	"bytes"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"runtime"
 	"strings"
@@ -143,5 +145,37 @@ func TestGetLatestFallbackWithoutChecksums(t *testing.T) {
 	}
 	if latest.Name != assetName {
 		t.Fatalf("expected asset %s, got %s", assetName, latest.Name)
+	}
+}
+
+func TestGetLatestBothFailNoRawBodyOrLog(t *testing.T) {
+	var logBuf bytes.Buffer
+	origOut := log.Writer()
+	log.SetOutput(&logBuf)
+	t.Cleanup(func() {
+		log.SetOutput(origOut)
+	})
+
+	mockReleaseHTTP(t, func(req *http.Request) (*http.Response, error) {
+		switch req.URL.String() {
+		case "https://api.github.com/repos/jeessy2/ddns-go/releases/latest":
+			return makeResponse(http.StatusForbidden, `{"message":"API rate limit exceeded for 1.1.1.1"}`, nil), nil
+		case "https://github.com/jeessy2/ddns-go/releases/latest":
+			return makeResponse(http.StatusBadGateway, "Bad Gateway", nil), nil
+		default:
+			t.Fatalf("unexpected URL: %s", req.URL.String())
+			return nil, nil
+		}
+	})
+
+	_, _, err := detectLatest(defaultRepo)
+	if err == nil {
+		t.Fatalf("expected error when both API and web fallback fail")
+	}
+	if strings.Contains(err.Error(), "API rate limit exceeded") || strings.Contains(err.Error(), "Response body") {
+		t.Fatalf("expected simplified error without raw API body, got: %v", err)
+	}
+	if logBuf.Len() != 0 {
+		t.Fatalf("expected no log output on failed update check, got: %q", logBuf.String())
 	}
 }

@@ -30,6 +30,19 @@ interface ApiResult<T> {
   Data?: T;
 }
 
+let inFlightUpdateCheck: Promise<ApiResult<UpdateCheckInfo>> | null = null;
+
+export function fetchUpdateCheck(): Promise<ApiResult<UpdateCheckInfo>> {
+  if (!inFlightUpdateCheck) {
+    inFlightUpdateCheck = apiGet<ApiResult<UpdateCheckInfo>>(
+      "checkUpdate"
+    ).finally(() => {
+      inFlightUpdateCheck = null;
+    });
+  }
+  return inFlightUpdateCheck;
+}
+
 export function UpgradeDialog({
   open,
   onOpenChange,
@@ -56,6 +69,7 @@ export function UpgradeDialog({
   useEffect(() => {
     if (cachedInfo) {
       setInfo(cachedInfo);
+      setErrorMsg(null);
     }
   }, [cachedInfo]);
 
@@ -63,7 +77,7 @@ export function UpgradeDialog({
     setChecking(true);
     setErrorMsg(null);
     try {
-      const resp = await apiGet<ApiResult<UpdateCheckInfo>>("checkUpdate");
+      const resp = await fetchUpdateCheck();
       if (resp.Code !== 200 || !resp.Data) {
         setErrorMsg(resp.Msg || "Failed to check updates");
         return;
