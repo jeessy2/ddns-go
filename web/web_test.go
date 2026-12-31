@@ -8,8 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jeessy2/ddns-go/v7/config"
 	"github.com/jeessy2/ddns-go/v7/util"
@@ -295,6 +297,88 @@ func TestPWAHeadLinksRendered(t *testing.T) {
 				t.Fatalf("%s HTML missing expected PWA tag %s", tc.name, expected)
 			}
 		}
+	}
+}
+
+func TestLoginLockoutNoGoroutineLeakAndExpiry(t *testing.T) {
+	tmpFile := filepath.Join(t.TempDir(), ".ddns_go_config.yaml")
+	hashedPwd, err := util.HashPassword("StrongPass#2026")
+	if err != nil {
+		t.Fatalf("hash password failed: %v", err)
+	}
+	cfgYAML := "user:\n  username: admin\n  password: " + hashedPwd + "\nnotallowwanaccess: true\n"
+	resetConfigCache(t, tmpFile, cfgYAML)
+
+	ld.mu.Lock()
+	origFailed := ld.failedTimes
+	origUntil := ld.lockedUntil
+	ld.failedTimes = 0
+	ld.lockedUntil = time.Time{}
+	ld.mu.Unlock()
+	t.Cleanup(func() {
+		ld.mu.Lock()
+		ld.failedTimes = origFailed
+		ld.lockedUntil = origUntil
+		ld.mu.Unlock()
+	})
+
+	postLogin := func(password string) Result {
+		body, _ := json.Marshal(map[string]string{"Username": "admin", "Password": password})
+		req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewReader(body))
+		rec := httptest.NewRecorder()
+		LoginFunc(rec, req)
+		var res Result
+		if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+			t.Fatalf("unmarshal login response failed: %v", err)
+		}
+		return res
+	}
+
+	// 5 consecutive failures trigger lockout.
+	for i := range 5 {
+		if res := postLogin("wrong"); res.Code == http.StatusOK {
+			t.Fatalf("attempt %d unexpectedly succeeded", i+1)
+		}
+	}
+
+	ld.mu.Lock()
+	firstUntil := ld.lockedUntil
+	ld.mu.Unlock()
+	if firstUntil.IsZero() {
+		t.Fatalf("expected lockedUntil to be set after 5 failed attempts")
+	}
+
+	// Repeated locked requests must not spawn goroutines or extend lockout.
+	before := runtime.NumGoroutine()
+	for range 10 {
+		if res := postLogin("StrongPass#2026"); res.Code == http.StatusOK {
+			t.Fatalf("expected locked login to be rejected")
+		}
+	}
+	time.Sleep(20 * time.Millisecond)
+	if after := runtime.NumGoroutine(); after > before {
+		t.Fatalf("leaked %d goroutines during locked login requests", after-before)
+	}
+
+	ld.mu.Lock()
+	afterUntil := ld.lockedUntil
+	if !afterUntil.Equal(firstUntil) {
+		ld.mu.Unlock()
+		t.Fatalf("lockedUntil changed during lockout: got %v, want %v", afterUntil, firstUntil)
+	}
+	// Simulate lockout expiry; user gets one attempt and success clears state.
+	ld.lockedUntil = time.Now().Add(-time.Second)
+	ld.mu.Unlock()
+
+	if res := postLogin("StrongPass#2026"); res.Code != http.StatusOK {
+		t.Fatalf("expected login to succeed after lockout expired, got %+v", res)
+	}
+	ld.mu.Lock()
+	failedAfterSuccess := ld.failedTimes
+	untilAfterSuccess := ld.lockedUntil
+	ld.mu.Unlock()
+	if failedAfterSuccess != 0 || !untilAfterSuccess.IsZero() {
+		t.Fatalf("expected lockout state cleared after success, got failed=%d until=%v", failedAfterSuccess, untilAfterSuccess)
 	}
 }
 

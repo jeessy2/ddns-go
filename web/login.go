@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/jeessy2/ddns-go/v7/config"
@@ -34,11 +35,12 @@ const loginFailLockDuration = time.Duration(30) * time.Minute
 
 // 登录检测
 type loginDetect struct {
-	failedTimes uint32       // 失败次数
-	ticker      *time.Ticker // 定时器
+	mu          sync.Mutex
+	failedTimes uint32    // 失败次数
+	lockedUntil time.Time // 锁定截止时间
 }
 
-var ld = &loginDetect{ticker: time.NewTicker(5 * time.Minute)}
+var ld = &loginDetect{}
 
 // Login login page
 func Login(writer http.ResponseWriter, request *http.Request) {
@@ -83,11 +85,17 @@ func LoginFunc(w http.ResponseWriter, r *http.Request) {
 	conf, _ := config.GetConfigCached()
 	util.InitLogLang(conf.Lang)
 
+	ld.mu.Lock()
 	if ld.failedTimes >= 5 {
-		loginUnlock()
-		returnError(w, util.LogStr("登录失败次数过多，请稍后再试"))
-		return
+		if time.Now().Before(ld.lockedUntil) {
+			ld.mu.Unlock()
+			returnError(w, util.LogStr("登录失败次数过多，请稍后再试"))
+			return
+		}
+		ld.failedTimes = 4
+		ld.lockedUntil = time.Time{}
 	}
+	ld.mu.Unlock()
 
 	// 从请求中读取 JSON 数据
 	var data struct {
@@ -134,8 +142,10 @@ func LoginFunc(w http.ResponseWriter, r *http.Request) {
 
 	// 登录
 	if data.Username == conf.Username && util.PasswordOK(conf.Password, data.Password) {
-		ld.ticker.Stop()
+		ld.mu.Lock()
 		ld.failedTimes = 0
+		ld.lockedUntil = time.Time{}
+		ld.mu.Unlock()
 
 		// 设置cookie过期时间为1天
 		timeoutDays := 1
@@ -161,21 +171,12 @@ func LoginFunc(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ld.failedTimes = ld.failedTimes + 1
+	ld.mu.Lock()
+	ld.failedTimes++
+	if ld.failedTimes >= 5 {
+		ld.lockedUntil = time.Now().Add(loginFailLockDuration)
+	}
+	ld.mu.Unlock()
 	util.Log("%q 帐号密码不正确", util.GetRequestIPStr(r))
 	returnError(w, util.LogStr("用户名或密码错误"))
-}
-
-// loginUnlock login unlock, reset failed login attempts
-func loginUnlock() {
-	ld.failedTimes = ld.failedTimes + 1
-	ld.ticker.Reset(loginFailLockDuration)
-
-	go func(ticker *time.Ticker) {
-		for range ticker.C {
-			ld.failedTimes = 4
-			ticker.Stop()
-		}
-	}(ld.ticker)
-
 }
