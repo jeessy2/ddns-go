@@ -1,6 +1,7 @@
 package dns
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 
@@ -12,6 +13,8 @@ const (
 	recordListAPI   string = "https://dnsapi.cn/Record.List"
 	recordModifyURL string = "https://dnsapi.cn/Record.Modify"
 	recordCreateAPI string = "https://dnsapi.cn/Record.Create"
+	// 没有记录
+	dnspodNoRecordCode string = "10"
 )
 
 // https://cloud.tencent.com/document/api/302/8516
@@ -205,6 +208,11 @@ func (dnspod *Dnspod) getRecordList(domain *config.Domain, typ string) (result D
 	)
 
 	err = util.GetHTTPResponse(resp, err, &result)
+
+	// 除了没有记录，其他错误不能当作记录不存在，否则会重复新增
+	if err == nil && result.Status.Code != "1" && result.Status.Code != dnspodNoRecordCode {
+		err = errors.New(result.Status.Message)
+	}
 
 	return
 }
