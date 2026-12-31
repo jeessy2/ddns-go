@@ -148,8 +148,10 @@ func checkParseDomains(domainArr []string) (domains []*Domain) {
 		domain := &Domain{}
 
 		// qp(queryParts) 从域名中提取自定义参数，如 baidu.com?q=1 => [baidu.com, q=1]
-		qp := strings.Split(domainStr, "?")
-		domainStr = qp[0]
+		// 只按第一个 ? 分割，参数值中可以包含 ?，如 redirect=https://example.com/?a=b
+		qp := strings.SplitN(domainStr, "?", 2)
+		// 允许 FQDN 末尾的根域点，如 www.example.com.
+		domainStr = strings.TrimSuffix(qp[0], ".")
 
 		// dp(domainParts) 将域名（qp[0]）分割为子域名与根域名，如 www:example.cn.eu.org => [www, example.cn.eu.org]
 		dp := strings.Split(domainStr, ":")

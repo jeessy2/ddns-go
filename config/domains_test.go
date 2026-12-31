@@ -55,7 +55,9 @@ func TestParseDomainArr(t *testing.T) {
 	domains := []string{"mydomain.com", "test.mydomain.com", "test2.test.mydomain.com", "mydomain.com.mydomain.com", "mydomain.com.cn",
 		"test.mydomain.com.cn", "test:mydomain.com.cn",
 		"test.mydomain.com?Line=oversea&RecordId=123", "test.mydomain.com.cn?Line=oversea&RecordId=123",
-		"test2:test.mydomain.com?Line=oversea&RecordId=123"}
+		"test2:test.mydomain.com?Line=oversea&RecordId=123",
+		"test.mydomain.com.", "test:mydomain.com.",
+		"test.mydomain.com?Line=oversea&Redirect=https://example.com/?a=b"}
 	result := []Domain{
 		{DomainName: "mydomain.com", SubDomain: ""},
 		{DomainName: "mydomain.com", SubDomain: "test"},
@@ -67,6 +69,9 @@ func TestParseDomainArr(t *testing.T) {
 		{DomainName: "mydomain.com", SubDomain: "test", CustomParams: "Line=oversea&RecordId=123"},
 		{DomainName: "mydomain.com.cn", SubDomain: "test", CustomParams: "Line=oversea&RecordId=123"},
 		{DomainName: "test.mydomain.com", SubDomain: "test2", CustomParams: "Line=oversea&RecordId=123"},
+		{DomainName: "mydomain.com", SubDomain: "test"},
+		{DomainName: "mydomain.com", SubDomain: "test"},
+		{DomainName: "mydomain.com", SubDomain: "test", CustomParams: "Line=oversea&Redirect=https%3A%2F%2Fexample.com%2F%3Fa%3Db"},
 	}
 
 	parsedDomains := checkParseDomains(domains)
