@@ -264,3 +264,37 @@ func TestUpdateRejectsGetAndDevVersion(t *testing.T) {
 	}
 }
 
+func TestPWAHeadLinksRendered(t *testing.T) {
+	tmpFile := filepath.Join(t.TempDir(), ".ddns_go_config.yaml")
+	resetConfigCache(t, tmpFile, "")
+	t.Setenv(VersionEnv, "v7.0.8")
+
+	for _, tc := range []struct {
+		name    string
+		path    string
+		handler http.HandlerFunc
+	}{
+		{"login", "/login", Login},
+		{"writing", "/", Writing},
+	} {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		tc.handler(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: expected 200, got %d", tc.name, rec.Code)
+		}
+		body := rec.Body.String()
+		for _, expected := range []string{
+			`href="./favicon.ico?v=v7.0.8"`,
+			`href="./static/icon.svg?v=v7.0.8"`,
+			`href="./static/apple-touch-icon.png?v=v7.0.8"`,
+			`href="./static/manifest.webmanifest?v=v7.0.8"`,
+			`name="theme-color"`,
+		} {
+			if !strings.Contains(body, expected) {
+				t.Fatalf("%s HTML missing expected PWA tag %s", tc.name, expected)
+			}
+		}
+	}
+}
+

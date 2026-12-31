@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"mime"
 	"net"
 	"net/http"
 	"os"
@@ -192,6 +193,7 @@ func faviconFsFunc(writer http.ResponseWriter, request *http.Request) {
 }
 
 func runWebServer() error {
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 	web.SetRestartFunc(restartAfterUpdate)
 
 	// 启动静态文件服务

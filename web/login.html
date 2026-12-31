@@ -6,7 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="author" content="jeessy2" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DDNS-GO" />
     <title>DDNS-GO</title>
+    <link rel="icon" href="./favicon.ico?v={{.Version}}" sizes="48x48" />
+    <link rel="icon" href="./static/icon.svg?v={{.Version}}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./static/apple-touch-icon.png?v={{.Version}}" />
+    <link rel="manifest" href="./static/manifest.webmanifest?v={{.Version}}" crossorigin="use-credentials" />
     <script>
       (function () {
         try {
@@ -17,6 +25,8 @@
           if (dark) {
             document.documentElement.classList.add("dark");
             document.documentElement.setAttribute("data-theme", "dark");
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.setAttribute("content", "#0e1118");
           }
         } catch (e) {}
       })();

@@ -14,6 +14,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      "/static": "http://127.0.0.1:9876",
+      "/favicon.ico": "http://127.0.0.1:9876",
       "/loginFunc": "http://127.0.0.1:9876",
       "/save": "http://127.0.0.1:9876",
       "/setLang": "http://127.0.0.1:9876",

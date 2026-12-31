@@ -42,6 +42,13 @@ function applyDomTheme(resolved: ResolvedTheme) {
   if (meta) {
     meta.setAttribute("content", resolved);
   }
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute(
+      "content",
+      resolved === "dark" ? "#0e1118" : "#f7f8fa"
+    );
+  }
 }
 
 interface ThemeContextValue {
