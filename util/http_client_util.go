@@ -15,7 +15,7 @@ func getLocalAddrFromInterfaceByNetwork(ifaceName, network string) (string, erro
 	if err != nil {
 		return "", fmt.Errorf("interface %s not found: %v", ifaceName, err)
 	}
-	addrs, err := iface.Addrs()
+	addrs, err := InterfaceAddrs(iface)
 	if err != nil {
 		return "", fmt.Errorf("get interface %s addresses failed: %v", ifaceName, err)
 	}
@@ -101,7 +101,7 @@ func getLocalAddrsFromInterface(ifaceName string) (ipv4, ipv6 net.IP, err error)
 	if err != nil {
 		return nil, nil, fmt.Errorf("找不到网卡 %s: %v", ifaceName, err)
 	}
-	addrs, err := iface.Addrs()
+	addrs, err := InterfaceAddrs(iface)
 	if err != nil {
 		return nil, nil, fmt.Errorf("获取网卡 %s 地址失败: %v", ifaceName, err)
 	}

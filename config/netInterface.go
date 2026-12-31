@@ -3,6 +3,8 @@ package config
 import (
 	"fmt"
 	"net"
+
+	"github.com/jeessy2/ddns-go/v7/util"
 )
 
 // NetInterface 本机网络
@@ -25,7 +27,7 @@ func GetNetInterface() (ipv4NetInterfaces []NetInterface, ipv6NetInterfaces []Ne
 
 	for i := 0; i < len(allNetInterfaces); i++ {
 		if (allNetInterfaces[i].Flags & net.FlagUp) != 0 {
-			addrs, _ := allNetInterfaces[i].Addrs()
+			addrs, _ := util.InterfaceAddrs(&allNetInterfaces[i])
 			ipv4 := []string{}
 			ipv6 := []string{}
 
