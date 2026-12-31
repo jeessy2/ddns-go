@@ -47,6 +47,7 @@ function applyDomTheme(resolved: ResolvedTheme) {
 interface ThemeContextValue {
   mode: ThemeMode;
   resolvedTheme: ResolvedTheme;
+  setThemeMode: (next: ThemeMode) => void;
   toggleTheme: () => void;
   resetToAuto: () => void;
 }
@@ -72,28 +73,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mql.removeEventListener("change", listener);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    const next: ResolvedTheme = resolvedTheme === "dark" ? "light" : "dark";
+  const setThemeMode = useCallback((next: ThemeMode) => {
     setMode(next);
     try {
-      localStorage.setItem("theme", next);
-    } catch {
-      // ignore
-    }
-  }, [resolvedTheme]);
-
-  const resetToAuto = useCallback(() => {
-    setMode("auto");
-    try {
-      localStorage.removeItem("theme");
+      if (next === "auto") {
+        localStorage.removeItem("theme");
+      } else {
+        localStorage.setItem("theme", next);
+      }
     } catch {
       // ignore
     }
   }, []);
 
+  const toggleTheme = useCallback(() => {
+    const next: ResolvedTheme = resolvedTheme === "dark" ? "light" : "dark";
+    setThemeMode(next);
+  }, [resolvedTheme, setThemeMode]);
+
+  const resetToAuto = useCallback(() => {
+    setThemeMode("auto");
+  }, [setThemeMode]);
+
   const value = useMemo(
-    () => ({ mode, resolvedTheme, toggleTheme, resetToAuto }),
-    [mode, resolvedTheme, toggleTheme, resetToAuto]
+    () => ({ mode, resolvedTheme, setThemeMode, toggleTheme, resetToAuto }),
+    [mode, resolvedTheme, setThemeMode, toggleTheme, resetToAuto]
   );
 
   return (

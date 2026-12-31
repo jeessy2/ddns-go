@@ -548,7 +548,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
                   <Terminal className="h-4 w-4 text-primary" />
                   <span className="hidden sm:inline">{t("Logs")}</span>
                   {unreadLogs > 0 && (
-                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
                       {unreadLogs > 99 ? "99+" : unreadLogs}
                     </span>
                   )}

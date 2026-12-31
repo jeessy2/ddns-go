@@ -180,14 +180,24 @@ export const I18N_MAP: Record<string, LangDict> = {
     ja: "テスト送信が完了しました（動作確認用のダミーデータです）",
   },
   themeTooltip: {
-    en: "Click: Switch theme · Long press: Restore auto mode",
-    "zh-cn": "单击：切换明暗主题 · 长按：恢复自动跟随系统",
-    ja: "クリック: テーマ切替 · 長押し: 自動モードに戻す",
+    en: "Theme",
+    "zh-cn": "主题",
+    ja: "テーマ",
   },
-  ThemeRestoredAuto: {
-    en: "Theme has been restored to auto mode",
-    "zh-cn": "主题已恢复自动跟随系统",
-    ja: "テーマは自動モードに戻りました",
+  ThemeSystem: {
+    en: "System",
+    "zh-cn": "跟随系统",
+    ja: "システム",
+  },
+  ThemeLight: {
+    en: "Light",
+    "zh-cn": "浅色",
+    ja: "ライト",
+  },
+  ThemeDark: {
+    en: "Dark",
+    "zh-cn": "深色",
+    ja: "ダーク",
   },
   LogsDesc: {
     en: "Real-time system & DNS resolution logs (refreshes every 5s)",
