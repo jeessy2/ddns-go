@@ -1,6 +1,8 @@
 package dns
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 
@@ -65,16 +67,9 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 	}
 
 	for _, domain := range domains {
-		var records map[string]ClouDNSRecord
 		// Get current record information
-		params := url.Values{}
-		params.Set("auth-id", cl.DNS.ID)
-		params.Set("auth-password", cl.DNS.Secret)
-		params.Set("domain-name", domain.DomainName)
-		params.Set("host", domain.GetSubDomain())
-		params.Set("type", recordType)
+		records, err := cl.getRecords(domain, recordType)
 
-		err := cl.request("records.json", params, &records)
 		if err != nil {
 			util.Log("查询域名 %s 信息发生异常! %v", domain, err)
 			domain.UpdateStatus = config.UpdatedFailed
@@ -85,6 +80,10 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 		if len(records) > 0 {
 			// Find the first record of the matching type and host
 			for _, r := range records {
+				// The host of a root domain record is empty
+				if r.Host == "" {
+					r.Host = "@"
+				}
 				if r.Type == recordType && r.Host == domain.GetSubDomain() {
 					temp := r
 					recordSelected = &temp
@@ -101,6 +100,31 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 			cl.create(domain, recordType, ipAddr)
 		}
 	}
+}
+
+// getRecords gets the records of the type for the domain, keyed by record ID
+func (cl *ClouDNS) getRecords(domain *config.Domain, recordType string) (records map[string]ClouDNSRecord, err error) {
+	params := url.Values{}
+	params.Set("auth-id", cl.DNS.ID)
+	params.Set("auth-password", cl.DNS.Secret)
+	params.Set("domain-name", domain.DomainName)
+	params.Set("host", domain.GetSubDomain())
+	params.Set("type", recordType)
+
+	var body json.RawMessage
+	err = cl.request("records.json", params, &body)
+	// ClouDNS returns [] instead of an object when there are no records
+	if err != nil || string(body) == "[]" {
+		return
+	}
+
+	var result ClouDNSResp
+	if json.Unmarshal(body, &result) == nil && result.Status != "" {
+		return nil, errors.New(result.StatusDescription)
+	}
+
+	err = json.Unmarshal(body, &records)
+	return
 }
 
 // create
