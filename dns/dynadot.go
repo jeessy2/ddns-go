@@ -151,7 +151,7 @@ func (dynadot *Dynadot) createOrModify(record *DynadotRecord, recordType string,
 		if err != nil {
 			util.Log("更新域名解析 %s 失败! 异常信息: %s", domain, err)
 			domain.UpdateStatus = config.UpdatedFailed
-			return
+			continue
 		}
 
 		if result.ErrorCode != -1 {
