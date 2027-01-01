@@ -3,6 +3,7 @@ package dns
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -13,6 +14,8 @@ import (
 const (
 	tencentCloudEndPoint = "https://dnspod.tencentcloudapi.com"
 	tencentCloudVersion  = "2021-03-23"
+	// 记录列表为空
+	tencentCloudNoRecordCode = "ResourceNotFound.NoDataOfRecord"
 )
 
 // TencentCloud 腾讯云 DNSPod API 3.0 实现
@@ -43,13 +46,17 @@ type TencentCloudRecord struct {
 
 // TencentCloudRecordListsResp 获取域名的解析记录列表返回结果
 type TencentCloudRecordListsResp struct {
-	TencentCloudStatus
 	Response struct {
 		RecordCountInfo struct {
 			TotalCount int `json:"TotalCount"`
 		} `json:"RecordCountInfo"`
 
 		RecordList []TencentCloudRecord `json:"RecordList"`
+
+		Error struct {
+			Code    string
+			Message string
+		}
 	}
 }
 
@@ -210,6 +217,11 @@ func (tc *TencentCloud) getRecordList(domain *config.Domain, recordType string) 
 		record,
 		&result,
 	)
+
+	// 记录列表为空时也会返回错误码，其他错误不能当作记录不存在，否则会重复新增
+	if respErr := result.Response.Error; err == nil && respErr.Code != "" && respErr.Code != tencentCloudNoRecordCode {
+		err = errors.New(respErr.Message)
+	}
 
 	return
 }

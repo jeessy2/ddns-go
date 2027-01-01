@@ -2,6 +2,7 @@ package dns
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -105,9 +106,12 @@ func (tr *TrafficRoute) addUpdateDomainRecords(recordType string) {
 		resp := TrafficRouteListZonesResp{}
 		tr.getZID(domain, &resp)
 		zoneID := resp.ZID
+		if zoneID == 0 {
+			continue
+		}
 
 		var recordResp TrafficRouteResp
-		tr.request(
+		err := tr.request(
 			"GET",
 			"ListRecords",
 			map[string][]string{
@@ -120,6 +124,15 @@ func (tr *TrafficRoute) addUpdateDomainRecords(recordType string) {
 			},
 			&recordResp,
 		)
+		if err == nil && recordResp.ResponseMetadata.Error.Code != "" {
+			err = errors.New(recordResp.ResponseMetadata.Error.Message)
+		}
+		// 查询失败不能当作记录不存在，否则会重复新增
+		if err != nil {
+			util.Log("查询域名信息发生异常! %s", err)
+			domain.UpdateStatus = config.UpdatedFailed
+			continue
+		}
 
 		found := false
 		for _, record := range recordResp.Result.Records {
@@ -152,18 +165,15 @@ func (tr *TrafficRoute) getZID(domain *config.Domain, resp *TrafficRouteListZone
 		return
 	}
 
-	if len(result.Result.Zones) == 0 {
-		util.Log("在DNS服务商中未找到域名: %s", domain.DomainName)
-		domain.UpdateStatus = config.UpdatedFailed
-		return
-	}
-
 	for _, zone := range result.Result.Zones {
 		if zone.ZoneName == domain.DomainName {
 			resp.ZID = zone.ZID
 			return
 		}
 	}
+
+	util.Log("在DNS服务商中未找到域名: %s", domain.DomainName)
+	domain.UpdateStatus = config.UpdatedFailed
 }
 
 // create 添加解析记录
