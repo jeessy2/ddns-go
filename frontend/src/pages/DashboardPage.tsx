@@ -238,6 +238,23 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
 
   const safeIndex = Math.min(activeIndex, Math.max(0, dnsList.length - 1));
   const currentConf = dnsList[safeIndex] ?? dnsList[0];
+  const pillListRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = pillListRef.current;
+    if (!container || container.scrollHeight <= container.clientHeight) return;
+    const activeEl = container.querySelector<HTMLElement>(
+      '[data-active="true"]'
+    );
+    if (!activeEl) return;
+    const elTop = activeEl.offsetTop;
+    const elBottom = elTop + activeEl.offsetHeight;
+    if (elTop < container.scrollTop) {
+      container.scrollTop = elTop;
+    } else if (elBottom > container.scrollTop + container.clientHeight) {
+      container.scrollTop = elBottom - container.clientHeight;
+    }
+  }, [safeIndex, dnsList.length]);
 
   const getConfDisplayName = useCallback(
     (item: DnsConfItem, idx: number) => {
@@ -605,7 +622,7 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
         {/* Multi-Profile Management Toolbar */}
         <Card className="border-border/80 bg-card/90">
           <CardContent className="p-3 sm:p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               {/* Mobile Select Dropdown */}
               <div className="flex items-center gap-2 sm:hidden">
                 <Label
@@ -631,24 +648,30 @@ export function DashboardPage({ boot }: { boot: WritingBootData }) {
                 </Select>
               </div>
 
-              {/* Desktop / Tablet Horizontal Pill Tabs */}
-              <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              {/* Desktop / Tablet Wrapping Pill Tabs */}
+              <div
+                ref={pillListRef}
+                className="relative hidden sm:flex sm:flex-1 sm:flex-wrap items-center gap-1.5 min-w-0 max-h-44 overflow-y-auto"
+              >
                 {dnsList.map((item, idx) => {
                   const active = idx === safeIndex;
+                  const displayName = getConfDisplayName(item, idx);
                   return (
                     <button
                       key={idx}
                       type="button"
+                      data-active={active ? "true" : undefined}
+                      title={displayName}
                       onClick={() => setActiveIndex(idx)}
                       className={cn(
-                        "inline-flex items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
+                        "inline-flex min-h-8 max-w-full items-center gap-2 rounded-lg border px-3 py-1 text-xs font-medium transition-all",
                         active
                           ? "border-primary bg-primary text-primary-foreground shadow-sm"
                           : "border-border/80 bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
                       )}
                     >
-                      <span>{getConfDisplayName(item, idx)}</span>
-                      <span className="flex items-center gap-0.5">
+                      <span className="max-w-48 truncate">{displayName}</span>
+                      <span className="flex shrink-0 items-center gap-0.5">
                         {item.Ipv4Enable && (
                           <span
                             className={cn(
