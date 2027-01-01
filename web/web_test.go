@@ -198,9 +198,17 @@ lang: zh
 		"DnsConf":            []dnsConf4JS{vercelItem, newCloudflare},
 	}
 	bodyBytes, _ := json.Marshal(savePayload)
+	origRunDNSOnce := runDNSOnce
+	var runOnceCalls int
+	runDNSOnce = func() { runOnceCalls++ }
+	t.Cleanup(func() { runDNSOnce = origRunDNSOnce })
+
 	sReq := httptest.NewRequest(http.MethodPost, "/save", bytes.NewReader(bodyBytes))
 	sRec := httptest.NewRecorder()
 	Save(sRec, sReq)
+	if runOnceCalls != 1 {
+		t.Fatalf("expected Save to trigger runDNSOnce once, got %d", runOnceCalls)
+	}
 
 	var saveResp map[string]string
 	if err := json.Unmarshal(sRec.Body.Bytes(), &saveResp); err != nil {
