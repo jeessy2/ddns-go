@@ -80,3 +80,45 @@ func TestVercelAddUpdateDomainRecords(t *testing.T) {
 		})
 	}
 }
+
+type trackingBody struct {
+	io.Reader
+	closed bool
+}
+
+func (b *trackingBody) Close() error {
+	b.closed = true
+	return nil
+}
+
+func TestVercelClosesResponseBody(t *testing.T) {
+	tests := []struct {
+		name   string
+		status int
+		result any
+	}{
+		{name: "non-200 response", status: http.StatusForbidden, result: &ListExistingRecordsResponse{}},
+		{name: "nil result", status: http.StatusOK, result: nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			body := &trackingBody{Reader: strings.NewReader("{}")}
+			v := Vercel{
+				httpClient: &http.Client{
+					Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+						return &http.Response{
+							StatusCode: tt.status,
+							Body:       body,
+							Header:     make(http.Header),
+						}, nil
+					}),
+				},
+			}
+			_ = v.request(http.MethodGet, "https://api.vercel.com/v4/domains/example.com/records", nil, tt.result)
+			if !body.closed {
+				t.Errorf("response body was not closed")
+			}
+		})
+	}
+}
