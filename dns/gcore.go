@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/jeessy2/ddns-go/v7/config"
 	"github.com/jeessy2/ddns-go/v7/util"
@@ -155,8 +156,10 @@ func (gc *Gcore) getZoneByDomain(domain *config.Domain) (*GcoreZone, error) {
 		return nil, err
 	}
 
-	if len(result.Zones) > 0 {
-		return &result.Zones[0], nil
+	for i := range result.Zones {
+		if strings.EqualFold(result.Zones[i].Name, domain.DomainName) {
+			return &result.Zones[i], nil
+		}
 	}
 
 	return nil, nil
