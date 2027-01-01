@@ -178,6 +178,7 @@ func (v *Vercel) request(method, api string, data, result interface{}) (err erro
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("Vercel API returned status code %d", resp.StatusCode)
 	}
