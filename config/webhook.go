@@ -90,7 +90,10 @@ func ExecWebhook(domains *Domains, conf *Config) (v4Status updateStatusType, v6S
 		for key, value := range headers {
 			req.Header.Add(key, value)
 		}
-		req.Header.Add("content-type", contentType)
+		// 优先使用 Headers 中填写的 Content-Type，避免重复发送
+		if req.Header.Get("Content-Type") == "" {
+			req.Header.Set("Content-Type", contentType)
+		}
 
 		clt := util.CreateHTTPClient()
 		resp, err := clt.Do(req)
