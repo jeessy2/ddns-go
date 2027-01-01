@@ -183,6 +183,12 @@ func (eranet *Eranet) getRecordList(domain *config.Domain, typ string) (result E
 		return result, err
 	}
 	err = json.Unmarshal(res, &result)
+	if err != nil {
+		return result, err
+	}
+	if result.Error != "" {
+		return result, fmt.Errorf("%s", result.Error)
+	}
 	return
 }
 

@@ -16,10 +16,18 @@ func TestListingRecords(t *testing.T) {
 	tencentAction := func(r *http.Request) string { return r.Header.Get("X-TC-Action") }
 	dnspodAction := func(r *http.Request) string { return path.Base(r.URL.Path) }
 	trafficRouteAction := func(r *http.Request) string { return r.URL.Query().Get("Action") }
+	eranetAction := func(r *http.Request) string { return path.Base(r.URL.Path) }
+	nowcnAction := func(r *http.Request) string { return path.Base(r.URL.Path) }
+	tnethkAction := func(r *http.Request) string { return path.Base(r.URL.Path) }
+	dnslaAction := func(r *http.Request) string { return r.Method + " " + path.Base(r.URL.Path) }
 
 	newTencentCloud := func(d config.Domains, c *http.Client) DNS { return &TencentCloud{Domains: d, httpClient: c} }
 	newDnspod := func(d config.Domains, c *http.Client) DNS { return &Dnspod{Domains: d, httpClient: c} }
 	newTrafficRoute := func(d config.Domains, c *http.Client) DNS { return &TrafficRoute{Domains: d, httpClient: c} }
+	newEranet := func(d config.Domains, c *http.Client) DNS { return &Eranet{Domains: d, httpClient: c} }
+	newNowcn := func(d config.Domains, c *http.Client) DNS { return &Nowcn{Domains: d, httpClient: c} }
+	newTnethk := func(d config.Domains, c *http.Client) DNS { return &Tnethk{Domains: d, httpClient: c} }
+	newDnsla := func(d config.Domains, c *http.Client) DNS { return &Dnsla{Domains: d, httpClient: c} }
 
 	const trafficRouteZones = `{"Result":{"Zones":[{"ZID":1,"ZoneName":"example.com"}]}}`
 
@@ -131,6 +139,94 @@ func TestListingRecords(t *testing.T) {
 			},
 			wantActions: "ListZones,ListRecords",
 			wantStatus:  config.UpdatedFailed,
+		},
+		{
+			name:        "eranet, listing failed",
+			newProvider: newEranet,
+			action:      eranetAction,
+			replies: map[string]string{
+				"DescribeRecordIndex": `{"RequestId":"1","error":"InvalidAccessInstanceID"}`,
+				"AddDomainRecord":     `{"RequestId":"2","Id":"1"}`,
+			},
+			wantActions: "DescribeRecordIndex",
+			wantStatus:  config.UpdatedFailed,
+		},
+		{
+			name:        "eranet, no record",
+			newProvider: newEranet,
+			action:      eranetAction,
+			replies: map[string]string{
+				"DescribeRecordIndex": `{"RequestId":"1","Data":[]}`,
+				"AddDomainRecord":     `{"RequestId":"2","Id":"1"}`,
+			},
+			wantActions: "DescribeRecordIndex,AddDomainRecord",
+			wantStatus:  config.UpdatedSuccess,
+		},
+		{
+			name:        "nowcn, listing failed",
+			newProvider: newNowcn,
+			action:      nowcnAction,
+			replies: map[string]string{
+				"DescribeRecordIndex": `{"RequestId":"1","error":"InvalidAccessInstanceID"}`,
+				"AddDomainRecord":     `{"RequestId":"2","Id":"1"}`,
+			},
+			wantActions: "DescribeRecordIndex",
+			wantStatus:  config.UpdatedFailed,
+		},
+		{
+			name:        "nowcn, no record",
+			newProvider: newNowcn,
+			action:      nowcnAction,
+			replies: map[string]string{
+				"DescribeRecordIndex": `{"RequestId":"1","Data":[]}`,
+				"AddDomainRecord":     `{"RequestId":"2","Id":"1"}`,
+			},
+			wantActions: "DescribeRecordIndex,AddDomainRecord",
+			wantStatus:  config.UpdatedSuccess,
+		},
+		{
+			name:        "tnethk, listing failed",
+			newProvider: newTnethk,
+			action:      tnethkAction,
+			replies: map[string]string{
+				"DescribeRecordIndex": `{"RequestId":"1","error":"InvalidAccessInstanceID"}`,
+				"AddDomainRecord":     `{"RequestId":"2","Id":"1"}`,
+			},
+			wantActions: "DescribeRecordIndex",
+			wantStatus:  config.UpdatedFailed,
+		},
+		{
+			name:        "tnethk, no record",
+			newProvider: newTnethk,
+			action:      tnethkAction,
+			replies: map[string]string{
+				"DescribeRecordIndex": `{"RequestId":"1","Data":[]}`,
+				"AddDomainRecord":     `{"RequestId":"2","Id":"1"}`,
+			},
+			wantActions: "DescribeRecordIndex,AddDomainRecord",
+			wantStatus:  config.UpdatedSuccess,
+		},
+		{
+			name:        "dnsla, listing failed",
+			newProvider: newDnsla,
+			action:      dnslaAction,
+			replies: map[string]string{
+				"GET recordList": `{"code":401,"msg":"unauthorized"}`,
+				"POST record":    `{"code":200,"msg":"ok"}`,
+			},
+			wantActions: "GET recordList",
+			wantStatus:  config.UpdatedFailed,
+		},
+		{
+			name:        "dnsla, no record",
+			newProvider: newDnsla,
+			action:      dnslaAction,
+			replies: map[string]string{
+				"GET recordList": `{"code":200,"msg":"ok","data":{"total":0,"results":[]}}`,
+				"POST record":    `{"code":200,"msg":"ok"}`,
+			},
+			wantActions: "GET recordList,POST record",
+			wantStatus:  config.UpdatedSuccess,
 		},
 	}
 

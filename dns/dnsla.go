@@ -96,6 +96,11 @@ func (dnsla *Dnsla) addUpdateDomainRecords(recordType string) {
 			domain.UpdateStatus = config.UpdatedFailed
 			continue
 		}
+		if jsonResult.Code != 200 {
+			util.Log("查询域名信息发生异常! %s", jsonResult.Msg)
+			domain.UpdateStatus = config.UpdatedFailed
+			continue
+		}
 		if jsonResult.Data.Total > 0 { // 默认第一个
 			recordSelected := jsonResult.Data.Results[0]
 			params := domain.GetCustomParams()
