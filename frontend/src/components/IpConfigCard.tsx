@@ -125,7 +125,7 @@ export function IpConfigCard({
             </span>
             <span>{family}</span>
             <Badge variant={enabled ? "success" : "secondary"}>
-              {enabled ? t("Enabled") : t("DisabledState")}
+              {enabled ? t("EnabledState") : t("DisabledState")}
             </Badge>
           </CardTitle>
 

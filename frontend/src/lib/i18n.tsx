@@ -49,6 +49,7 @@ export const I18N_MAP: Record<string, LangDict> = {
     ja: "アカウントがより小さい TTL に対応している場合は変更できます。TTL は IP が変化したときにのみ更新されます",
   },
   Enabled: { en: "Enabled", "zh-cn": "是否启用", ja: "有効にする" },
+  EnabledState: { en: "Enabled", "zh-cn": "已启用", ja: "有効" },
   DisabledState: { en: "Disabled", "zh-cn": "未启用", ja: "無効" },
   "Get IP method": { en: "Get IP method", "zh-cn": "获取 IP 方式", ja: "IP の取得方法" },
   "By api": { en: "By API", "zh-cn": "通过接口获取", ja: "API 経由で取得" },
