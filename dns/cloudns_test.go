@@ -22,18 +22,24 @@ func TestClouDNSAddUpdateDomainRecords(t *testing.T) {
 			name:       "record exists, update it",
 			subDomain:  "www",
 			listReply:  `{"1":{"id":"1","type":"A","host":"www","record":"192.0.2.1"}}`,
-			wantAction: "modify-record.json",
+			wantAction: "mod-record.json",
 			wantStatus: config.UpdatedSuccess,
 		},
 		{
 			name:       "root record exists, update it",
 			listReply:  `{"1":{"id":"1","type":"A","host":"","record":"192.0.2.1"}}`,
-			wantAction: "modify-record.json",
+			wantAction: "mod-record.json",
 			wantStatus: config.UpdatedSuccess,
 		},
 		{
 			name:       "no records, create it",
 			subDomain:  "www",
+			listReply:  `[]`,
+			wantAction: "add-record.json",
+			wantStatus: config.UpdatedSuccess,
+		},
+		{
+			name:       "no root record, create it",
 			listReply:  `[]`,
 			wantAction: "add-record.json",
 			wantStatus: config.UpdatedSuccess,
@@ -52,7 +58,29 @@ func TestClouDNSAddUpdateDomainRecords(t *testing.T) {
 			client := &http.Client{
 				Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
 					reply := tt.listReply
-					if name := path.Base(request.URL.Path); name != "records.json" {
+					name := path.Base(request.URL.Path)
+					if err := request.ParseForm(); err != nil {
+						t.Fatal(err)
+					}
+					form := request.PostForm
+					if !form.Has("host") || form.Get("host") != tt.subDomain {
+						t.Errorf("%s: host = %q, want %q", name, form["host"], tt.subDomain)
+					}
+					switch name {
+					case "records.json":
+						if form.Get("type") != "A" {
+							t.Errorf("listing type = %q, want A", form.Get("type"))
+						}
+					case "add-record.json":
+						if form.Get("record-type") != "A" || form.Has("type") {
+							t.Errorf("creation requires record-type=A instead of type")
+						}
+					case "mod-record.json":
+						if form.Get("record-id") != "1" {
+							t.Errorf("record-id = %q, want 1", form.Get("record-id"))
+						}
+					}
+					if name != "records.json" {
 						action = name
 						reply = `{"status":"Success","statusDescription":"OK"}`
 					}
