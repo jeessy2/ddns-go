@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/jeessy2/ddns-go/v7/config"
 	"github.com/jeessy2/ddns-go/v7/util"
@@ -173,18 +174,17 @@ func (hw *Huaweicloud) create(domain *config.Domain, recordType string, ipAddr s
 		return
 	}
 
-	if len(zone.Zones) == 0 {
-		util.Log("在DNS服务商中未找到根域名: %s", domain.DomainName)
-		domain.UpdateStatus = config.UpdatedFailed
-		return
-	}
-
-	zoneID := zone.Zones[0].ID
+	zoneID := ""
 	for _, z := range zone.Zones {
-		if z.Name == domain.DomainName+"." {
+		if strings.EqualFold(z.Name, domain.DomainName+".") {
 			zoneID = z.ID
 			break
 		}
+	}
+	if zoneID == "" {
+		util.Log("在DNS服务商中未找到根域名: %s", domain.DomainName)
+		domain.UpdateStatus = config.UpdatedFailed
+		return
 	}
 
 	record := &HuaweicloudRecordsets{
