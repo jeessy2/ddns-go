@@ -37,21 +37,22 @@ func TestGoDaddyUpdateDomainRecord(t *testing.T) {
 		getBareArray bool // GET returns a bare [...] instead of {"items": [...]}
 		deleteStatus int
 		ipAddr       string
-		wantRequests int
-		wantMethods  []string
-		wantSuccess  bool
+		wantRequests  int
+		wantMethods   []string
+		wantSuccess   bool
+		wantUnchanged bool
 	}{
 		{
-			name:         "ip unchanged, no write",
-			subDomain:    "home",
-			recordType:   "A",
-			recordIP:     "192.0.2.1",
-			getStatus:    http.StatusOK,
-			deleteStatus: http.StatusNoContent,
-			ipAddr:       "192.0.2.1",
-			wantRequests: 1,
-			wantMethods:  []string{"GET"},
-			wantSuccess:  true,
+			name:          "ip unchanged, no write",
+			subDomain:     "home",
+			recordType:    "A",
+			recordIP:      "192.0.2.1",
+			getStatus:     http.StatusOK,
+			deleteStatus:  http.StatusNoContent,
+			ipAddr:        "192.0.2.1",
+			wantRequests:  1,
+			wantMethods:   []string{"GET"},
+			wantUnchanged: true,
 		},
 		{
 			name:         "ip changed, delete then create",
@@ -256,7 +257,11 @@ func TestGoDaddyUpdateDomainRecord(t *testing.T) {
 					}
 				}
 			}
-			if tt.wantSuccess {
+			if tt.wantUnchanged {
+				if domain.UpdateStatus != config.UpdatedNothing {
+					t.Errorf("update status = %v, want UpdatedNothing", domain.UpdateStatus)
+				}
+			} else if tt.wantSuccess {
 				if domain.UpdateStatus != config.UpdatedSuccess {
 					t.Errorf("update status = %v, want UpdatedSuccess", domain.UpdateStatus)
 				}
