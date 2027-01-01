@@ -1,6 +1,8 @@
 package dns
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 
@@ -65,16 +67,9 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 	}
 
 	for _, domain := range domains {
-		var records map[string]ClouDNSRecord
 		// Get current record information
-		params := url.Values{}
-		params.Set("auth-id", cl.DNS.ID)
-		params.Set("auth-password", cl.DNS.Secret)
-		params.Set("domain-name", domain.DomainName)
-		params.Set("host", domain.GetSubDomain())
-		params.Set("type", recordType)
+		records, err := cl.getRecords(domain, recordType)
 
-		err := cl.request("records.json", params, &records)
 		if err != nil {
 			util.Log("查询域名 %s 信息发生异常! %v", domain, err)
 			domain.UpdateStatus = config.UpdatedFailed
@@ -85,7 +80,7 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 		if len(records) > 0 {
 			// Find the first record of the matching type and host
 			for _, r := range records {
-				if r.Type == recordType && r.Host == domain.GetSubDomain() {
+				if r.Type == recordType && r.Host == domain.SubDomain {
 					temp := r
 					recordSelected = &temp
 					break
@@ -103,14 +98,39 @@ func (cl *ClouDNS) addUpdateDomainRecords(recordType string) {
 	}
 }
 
+// getRecords gets the records of the type for the domain, keyed by record ID
+func (cl *ClouDNS) getRecords(domain *config.Domain, recordType string) (records map[string]ClouDNSRecord, err error) {
+	params := url.Values{}
+	params.Set("auth-id", cl.DNS.ID)
+	params.Set("auth-password", cl.DNS.Secret)
+	params.Set("domain-name", domain.DomainName)
+	params.Set("host", domain.SubDomain)
+	params.Set("type", recordType)
+
+	var body json.RawMessage
+	err = cl.request("records.json", params, &body)
+	// ClouDNS returns [] instead of an object when there are no records
+	if err != nil || string(body) == "[]" {
+		return
+	}
+
+	var result ClouDNSResp
+	if json.Unmarshal(body, &result) == nil && result.Status != "" {
+		return nil, errors.New(result.StatusDescription)
+	}
+
+	err = json.Unmarshal(body, &records)
+	return
+}
+
 // create
 func (cl *ClouDNS) create(domain *config.Domain, recordType string, ipAddr string) {
 	params := url.Values{}
 	params.Set("auth-id", cl.DNS.ID)
 	params.Set("auth-password", cl.DNS.Secret)
 	params.Set("domain-name", domain.DomainName)
-	params.Set("host", domain.GetSubDomain())
-	params.Set("type", recordType)
+	params.Set("host", domain.SubDomain)
+	params.Set("record-type", recordType)
 	params.Set("record", ipAddr)
 	params.Set("ttl", cl.TTL)
 
@@ -145,12 +165,12 @@ func (cl *ClouDNS) modify(recordSelected *ClouDNSRecord, domain *config.Domain, 
 	params.Set("auth-password", cl.DNS.Secret)
 	params.Set("domain-name", domain.DomainName)
 	params.Set("record-id", recordSelected.ID)
-	params.Set("host", domain.GetSubDomain())
+	params.Set("host", domain.SubDomain)
 	params.Set("record", ipAddr)
 	params.Set("ttl", cl.TTL)
 
 	var result ClouDNSResp
-	err := cl.request("modify-record.json", params, &result)
+	err := cl.request("mod-record.json", params, &result)
 
 	if err != nil {
 		util.Log("更新域名解析 %s 失败! 异常信息: %v", domain, err)
