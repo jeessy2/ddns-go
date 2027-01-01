@@ -3,6 +3,7 @@ package dns
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -37,16 +38,22 @@ type EdgeOneRecord struct {
 }
 
 type EdgeOneRecordResponse struct {
-	EdgeOneStatus
 	Response struct {
+		Error struct {
+			Code    string
+			Message string
+		}
 		DnsRecords []EdgeOneRecord `json:"DnsRecords"`
 		TotalCount int             `json:"TotalCount"`
 	}
 }
 
 type EdgeOneZoneResponse struct {
-	EdgeOneStatus
 	Response struct {
+		Error struct {
+			Code    string
+			Message string
+		}
 		TotalCount int `json:"TotalCount"`
 		Zones      []struct {
 			ZoneId   string `json:"ZoneId"`
@@ -117,7 +124,7 @@ func (eo *EdgeOne) addUpdateDomainRecords(recordType string, ipAddr string, doma
 		}
 
 		zoneResult, err := eo.getZone(domain.DomainName)
-		if err != nil || zoneResult.Response.TotalCount <= 0 || zoneResult.Response.Zones[0].ZoneName != domain.DomainName {
+		if err != nil || zoneResult.Response.TotalCount <= 0 || len(zoneResult.Response.Zones) == 0 || zoneResult.Response.Zones[0].ZoneName != domain.DomainName {
 			util.Log("查询域名信息发生异常! %s", err)
 			domain.UpdateStatus = config.UpdatedFailed
 			continue
@@ -253,6 +260,13 @@ func (eo *EdgeOne) getZone(domain string) (result EdgeOneZoneResponse, err error
 		record,
 		&result,
 	)
+	if err == nil && result.Response.Error.Code != "" {
+		msg := result.Response.Error.Message
+		if msg == "" {
+			msg = result.Response.Error.Code
+		}
+		err = fmt.Errorf("%s", msg)
+	}
 	return
 }
 
@@ -276,6 +290,13 @@ func (eo *EdgeOne) getRecordList(domain *config.Domain, recordType string, ZoneI
 		record,
 		&result,
 	)
+	if err == nil && result.Response.Error.Code != "" {
+		msg := result.Response.Error.Message
+		if msg == "" {
+			msg = result.Response.Error.Code
+		}
+		err = fmt.Errorf("%s", msg)
+	}
 
 	return
 }
