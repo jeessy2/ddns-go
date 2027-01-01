@@ -10,6 +10,10 @@ import (
 	"github.com/jeessy2/ddns-go/v7/util"
 )
 
+var runDNSOnce = func() {
+	go dns.RunOnce()
+}
+
 // Save 保存
 func Save(writer http.ResponseWriter, request *http.Request) {
 	result := checkAndSave(request)
@@ -154,7 +158,7 @@ func checkAndSave(request *http.Request) string {
 
 	// 只运行一次
 	util.ForceCompareGlobal = true
-	go dns.RunOnce()
+	runDNSOnce()
 
 	// 回写错误信息
 	if err != nil {
