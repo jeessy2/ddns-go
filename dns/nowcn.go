@@ -218,6 +218,9 @@ func (nowcn *Nowcn) getRecordList(domain *config.Domain, typ string) (result Now
 		// 注意:此处能走到,说明HTTP返回了200但body为空或非JSON(鉴权失败常表现为200+空body)
 		return result, fmt.Errorf("解析响应失败: %s, 请求URL: %s, 响应内容: %s", err.Error(), nowcn.lastURL, string(res))
 	}
+	if result.Error != "" {
+		return result, fmt.Errorf("%s", result.Error)
+	}
 	return
 }
 
