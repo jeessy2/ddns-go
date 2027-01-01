@@ -240,7 +240,7 @@ func (nsone *NSOne) getZone(domain *config.Domain) (*NSOneZone, error) {
 	params := url.Values{}
 	params.Set("records", "false")
 
-	err := nsone.request(
+	_, err := nsone.request(
 		"GET",
 		fmt.Sprintf("%s/%s?%s", nsoneAPIEndpoint, domain.DomainName, params.Encode()),
 		nil,
@@ -259,14 +259,21 @@ func (nsone *NSOne) getRecord(domain *config.Domain, recordType string) (*NSOneR
 	params := url.Values{}
 	params.Set("records", "false")
 
-	err := nsone.request(
+	status, err := nsone.request(
 		"GET",
 		fmt.Sprintf("%s/%s/%s/%s?%s", nsoneAPIEndpoint, domain.DomainName, domain.GetFullDomain(), recordType, params.Encode()),
 		nil,
 		&result,
 	)
+	if err != nil {
+		// NS1 returns 404 when the record does not exist yet
+		if status == http.StatusNotFound {
+			return nil, nil
+		}
+		return nil, err
+	}
 
-	if err == nil && len(result.Answers) > 0 {
+	if len(result.Answers) > 0 {
 		return &result, nil
 	}
 
@@ -290,7 +297,7 @@ func (nsone *NSOne) createRecord(domain *config.Domain, recordType string, ipAdd
 	}
 
 	var response NSOneRecordResponse
-	err := nsone.request(
+	_, err := nsone.request(
 		"PUT",
 		fmt.Sprintf("%s/%s/%s/%s", nsoneAPIEndpoint, domain.DomainName, recordName, recordType),
 		request,
@@ -331,7 +338,7 @@ func (nsone *NSOne) updateRecord(domain *config.Domain, recordType string, ipAdd
 	}
 
 	var response NSOneRecordResponse
-	err := nsone.request(
+	_, err := nsone.request(
 		"POST",
 		fmt.Sprintf("%s/%s/%s/%s", nsoneAPIEndpoint, domain.DomainName, recordName, recordType),
 		request,
@@ -348,7 +355,7 @@ func (nsone *NSOne) updateRecord(domain *config.Domain, recordType string, ipAdd
 	domain.UpdateStatus = config.UpdatedSuccess
 }
 
-func (nsone *NSOne) request(method string, url string, data interface{}, result interface{}) (err error) {
+func (nsone *NSOne) request(method string, url string, data interface{}, result interface{}) (status int, err error) {
 	jsonStr := make([]byte, 0)
 	if data != nil {
 		jsonStr, _ = json.Marshal(data)
@@ -368,6 +375,9 @@ func (nsone *NSOne) request(method string, url string, data interface{}, result 
 
 	client := nsone.httpClient
 	resp, err := client.Do(req)
+	if resp != nil {
+		status = resp.StatusCode
+	}
 	err = util.GetHTTPResponse(resp, err, result)
 
 	return

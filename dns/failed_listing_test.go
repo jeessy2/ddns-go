@@ -20,6 +20,7 @@ func TestListingRecords(t *testing.T) {
 	nowcnAction := func(r *http.Request) string { return path.Base(r.URL.Path) }
 	tnethkAction := func(r *http.Request) string { return path.Base(r.URL.Path) }
 	dnslaAction := func(r *http.Request) string { return r.Method + " " + path.Base(r.URL.Path) }
+	edgeoneAction := func(r *http.Request) string { return r.Header.Get("X-TC-Action") }
 
 	newTencentCloud := func(d config.Domains, c *http.Client) DNS { return &TencentCloud{Domains: d, httpClient: c} }
 	newDnspod := func(d config.Domains, c *http.Client) DNS { return &Dnspod{Domains: d, httpClient: c} }
@@ -28,8 +29,10 @@ func TestListingRecords(t *testing.T) {
 	newNowcn := func(d config.Domains, c *http.Client) DNS { return &Nowcn{Domains: d, httpClient: c} }
 	newTnethk := func(d config.Domains, c *http.Client) DNS { return &Tnethk{Domains: d, httpClient: c} }
 	newDnsla := func(d config.Domains, c *http.Client) DNS { return &Dnsla{Domains: d, httpClient: c} }
+	newEdgeOne := func(d config.Domains, c *http.Client) DNS { return &EdgeOne{Domains: d, httpClient: c} }
 
 	const trafficRouteZones = `{"Result":{"Zones":[{"ZID":1,"ZoneName":"example.com"}]}}`
+	const edgeOneZones = `{"Response":{"TotalCount":1,"Zones":[{"ZoneId":"zone-1","ZoneName":"example.com"}]}}`
 
 	tests := []struct {
 		name        string
@@ -226,6 +229,30 @@ func TestListingRecords(t *testing.T) {
 				"POST record":    `{"code":200,"msg":"ok"}`,
 			},
 			wantActions: "GET recordList,POST record",
+			wantStatus:  config.UpdatedSuccess,
+		},
+		{
+			name:        "edgeone, listing failed",
+			newProvider: newEdgeOne,
+			action:      edgeoneAction,
+			replies: map[string]string{
+				"DescribeZones":      edgeOneZones,
+				"DescribeDnsRecords": `{"Response":{"Error":{"Code":"InternalError","Message":"internal error"}}}`,
+				"CreateDnsRecord":    `{"Response":{"RecordId":"1"}}`,
+			},
+			wantActions: "DescribeZones,DescribeDnsRecords",
+			wantStatus:  config.UpdatedFailed,
+		},
+		{
+			name:        "edgeone, no record",
+			newProvider: newEdgeOne,
+			action:      edgeoneAction,
+			replies: map[string]string{
+				"DescribeZones":      edgeOneZones,
+				"DescribeDnsRecords": `{"Response":{"TotalCount":0,"DnsRecords":[]}}`,
+				"CreateDnsRecord":    `{"Response":{"RecordId":"1"}}`,
+			},
+			wantActions: "DescribeZones,DescribeDnsRecords,CreateDnsRecord",
 			wantStatus:  config.UpdatedSuccess,
 		},
 	}
