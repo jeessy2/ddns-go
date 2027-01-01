@@ -95,13 +95,15 @@ func (g *GoDaddyDNS) updateDomainRecord(recordType string, ipAddr string, domain
 	}
 
 	for _, domain := range domains {
-		err := g.replaceRecord(recordType, ipAddr, domain)
-		if err == nil {
+		updated, err := g.replaceRecord(recordType, ipAddr, domain)
+		if err != nil {
+			util.Log("更新域名解析 %s 失败! 异常信息: %s", domain, err)
+			domain.UpdateStatus = config.UpdatedFailed
+		} else if updated {
 			util.Log("更新域名解析 %s 成功! IP: %s", domain, ipAddr)
 			domain.UpdateStatus = config.UpdatedSuccess
 		} else {
-			util.Log("更新域名解析 %s 失败! 异常信息: %s", domain, err)
-			domain.UpdateStatus = config.UpdatedFailed
+			domain.UpdateStatus = config.UpdatedNothing
 		}
 	}
 }
@@ -124,24 +126,27 @@ func (g *GoDaddyDNS) AddUpdateDomainRecords() config.Domains {
 // to a wrong or missing endpoint has wiped zones before
 // (godaddy/cli#136). Instead we DELETE the old records by their
 // server-assigned recordId and POST the new one, one record at a time.
-func (g *GoDaddyDNS) replaceRecord(recordType string, ipAddr string, domain *config.Domain) error {
+func (g *GoDaddyDNS) replaceRecord(recordType string, ipAddr string, domain *config.Domain) (bool, error) {
 	current, err := g.getRecords(recordType, domain)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if len(current) == 1 && current[0].Data == ipAddr {
 		util.Log("域名解析 %s 已是最新 IP: %s, 无需更新", domain, ipAddr)
-		return nil
+		return false, nil
 	}
 	for _, rec := range current {
 		if rec.RecordID == "" {
-			return fmt.Errorf("GoDaddy record %s has no recordId, cannot delete it", rec.Name)
+			return false, fmt.Errorf("GoDaddy record %s has no recordId, cannot delete it", rec.Name)
 		}
 		if err := g.deleteRecord(domain, rec.RecordID); err != nil {
-			return err
+			return false, err
 		}
 	}
-	return g.createRecord(recordType, ipAddr, domain)
+	if err := g.createRecord(recordType, ipAddr, domain); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // listPath returns the v3 collection URL for one zone.
